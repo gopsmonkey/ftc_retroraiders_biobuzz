@@ -19,6 +19,7 @@ FTC team Retro Raiders (26603), season BIOBUZZ 2026-27. Start at `FTC Home.md`, 
 | Topic | Note |
 | --- | --- |
 | **All open tasks, with owners** | `To-Do.md` |
+| **The 26 v2 files to upload to OnBot, in order, and the build traps** | `Software/Upload the v2 Files to OnBot.md` |
 | **Newest code: v2 bugs fixed, how to load it, robot checks, hardware problems** | `Software/V2 Code Audit.md` |
 | **Field axes, tiles, start spot, HIVE positions, conversions** | `Software/Field Coordinates.md` |
 | Intake brake + one-ball feed: logic, settings, tests | `Software/PR 3 - Intake Brake and One-Ball Feed.md` |

@@ -38,6 +38,7 @@ Start here. Everything about the robot, the code and the competition prep links 
 - [[Shooter Tuning Guide]]: how to measure maxV, set PIDF, and tune P
 
 ## Software
+- **[[Upload the v2 Files to OnBot]]: the 26 files to put on the robot**, in order, with the build traps
 - **[[V2 Code Audit]]: the newest code** (branch `v2-turret`): bugs fixed, how to load it, checks to do on the robot, hardware problems
 - **[[Field Coordinates]]**: axes, tiles A–F and 1–6, our start spot, where the HIVE is
 - [[PR 3 - Intake Brake and One-Ball Feed]]: the shooter and intake logic v2 is built on. Intake brake + one-ball feed: settings, tests, on-robot status
