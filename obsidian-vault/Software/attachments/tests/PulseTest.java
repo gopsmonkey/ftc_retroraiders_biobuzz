@@ -9,6 +9,7 @@ public class PulseTest {
     static double shooterVel = -1375, intakePower = 0;
     static int intakePos = 0;
     static int failures = 0;
+    static long nowMs() { return System.nanoTime() / 1000000; }   // the wall clock can jump (WSL does)
 
     static DcMotorEx motor(boolean isShooter) {
         return (DcMotorEx) Proxy.newProxyInstance(PulseTest.class.getClassLoader(), new Class[]{DcMotorEx.class},
@@ -46,14 +47,14 @@ public class PulseTest {
         int fedLoops = 0, posAtFirstStop = -1;
         long stopAt = -1, resumeAt = -1;
         String firstStopMode = "";
-        long t0 = System.currentTimeMillis();
-        while (resumeAt < 0 && System.currentTimeMillis() - t0 < 2000) {
+        long t0 = nowMs();
+        while (resumeAt < 0 && nowMs() - t0 < 2000) {
             s.update();
             boolean on = intakePower > 0;
             if (on) intakePos += 20;
             if (on && stopAt < 0) fedLoops++;
-            if (!on && fedLoops > 0 && stopAt < 0) { stopAt = System.currentTimeMillis(); posAtFirstStop = intakePos; firstStopMode = s.getIntakeMode(); }
-            if (on && stopAt >= 0) resumeAt = System.currentTimeMillis();
+            if (!on && fedLoops > 0 && stopAt < 0) { stopAt = nowMs(); posAtFirstStop = intakePos; firstStopMode = s.getIntakeMode(); }
+            if (on && stopAt >= 0) resumeAt = nowMs();
             Thread.sleep(5);
         }
         check(posAtFirstStop == 100, "first pulse stops after 100 ticks (stopped at " + posAtFirstStop + ")");

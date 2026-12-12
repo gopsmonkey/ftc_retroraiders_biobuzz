@@ -6,8 +6,11 @@ SRC=$1; shift
 T=${TMPDIR:-/tmp}/onbot-check; mkdir -p "$T"
 M=https://repo1.maven.org/maven2
 [ -f "$T/android.jar" ] || curl -sfL -o "$T/android.jar" $M/com/google/android/android/4.1.1.4/android-4.1.1.4.jar
+# Android classes that the old android.jar lacks (Size) or only has as "Stub!" (Matrix), and OpenCV types the SDK refers to.
+STUBS=$(cd "$(dirname "$0")" && pwd)/tests/android-stubs
+rm -rf "$T/stubs"; mkdir -p "$T/stubs"; "$JAVA_HOME/bin/javac" -nowarn -d "$T/stubs" "$STUBS"/*.java
 for V in "$@"; do
-  L=$T/sdk-$V; mkdir -p "$L"; CP=$T/android.jar
+  L=$T/sdk-$V; mkdir -p "$L"; CP=$T/stubs:$T/android.jar
   for A in RobotCore Hardware FtcCommon RobotServer Inspection Vision; do
     [ -f "$L/$A.jar" ] || { curl -sfL -o "$L/$A.aar" $M/org/firstinspires/ftc/$A/$V/$A-$V.aar && unzip -p "$L/$A.aar" classes.jar > "$L/$A.jar"; }
     [ -s "$L/$A.jar" ] && CP=$CP:$L/$A.jar

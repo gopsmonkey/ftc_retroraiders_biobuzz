@@ -1,7 +1,8 @@
 #!/bin/bash
-# Laptop tests for ShooterController's intake gate (no robot needed).
-# Usage: JAVA_HOME=/path/to/jdk17 ./run-tests.sh <folder with ShooterConfig.java + ShooterController.java>
+# Laptop tests (no robot needed): intake gate, feed pulse, and field / odometry / turret math.
+# Usage: JAVA_HOME=/path/to/jdk17 ./run-tests.sh <folder with the robot's .java files>
 # GateTest uses the real ShooterConfig; PulseTest uses a copy with FEED_TICKS_PER_BALL = 100.
+# RobotMathTest drives a simulated robot with the real classes. It needs RobotConfig.java (v2 code).
 set -e
 SRC=$(cd "$1" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -20,3 +21,10 @@ run() {  # $1 = test class, $2 = sed rule for ShooterConfig (or empty)
 }
 run GateTest ""
 run PulseTest 's/FEED_TICKS_PER_BALL = [0-9]*;/FEED_TICKS_PER_BALL = 100;/'
+
+if [ -f "$SRC/RobotConfig.java" ]; then
+  W=$T/test-RobotMathTest; rm -rf "$W"; mkdir -p "$W/src" "$W/out"
+  cp "$SRC"/*.java "$W/src/"; rm -f "$W/src/PollenAutoNav.java" "$W/src/ColorSamplerOpMode.java"   # camera files, not tested
+  "$JAVA_HOME/bin/javac" -nowarn -d "$W/out" -cp "$T/stubs:$CP" "$W"/src/*.java "$HERE/RobotMathTest.java" 2>&1 | grep -v "^Note:" || true
+  echo "=== RobotMathTest ==="; "$JAVA_HOME/bin/java" -cp "$W/out:$T/stubs:$CP" org.firstinspires.ftc.teamcode.RobotMathTest
+fi
