@@ -38,7 +38,7 @@ Back to [[FTC Home]] · Names in the config: [[Hardware Config Names]] · Source
 
 **Real robot vs CAD:** the CAD's arm with the flat pink plate above the intake isn't on the real robot, and the CAD shows no hubs or wiring.
 
-Budget: 7 of 8 motors (4 drive + shooter + intake + turret). One odometry pod shares a drive motor's encoder port: [[V2 Code Audit]]. Size: 18 in cube at the start, 18 × 24 × 29 in extended ([[BIOBUZZ Rules and Scoring]]).
+Budget: 7 of 8 motors (4 drive + shooter + intake + turret). Both odometry pods use drive motor encoder ports: [[Hardware Config Names]]. Size: 18 in cube at the start, 18 × 24 × 29 in extended ([[BIOBUZZ Rules and Scoring]]).
 
 ### Photos (2026-12-11)
 ![[v2-right-side-control-hub-2026-12-11.jpg]]

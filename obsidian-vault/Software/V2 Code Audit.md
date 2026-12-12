@@ -1,14 +1,14 @@
 ---
 tags: [ftc, software, audit, v2]
 branch: v2-turret
-commit: 920f3e5
+commit: 1df0671
 created: 2026-12-11
 ---
 # V2 code audit (2026-12-11)
 
 Back to [[FTC Home]] · Tasks: [[To-Do]] · Axes and start spot: [[Field Coordinates]] · The robot: [[Robot Overview]]
 
-All 21 Java files from the team's v2 zip were checked against the manual, the CAD picture and eight photos of the real robot. Fixes are on branch **`v2-turret`**, commit `920f3e5`, built on PR #3's `5609301`.
+All 21 Java files from the team's v2 zip were checked against the manual, the CAD picture and eight photos of the real robot. Fixes are on branch **`v2-turret`**, commit `1df0671`, built on PR #3's `5609301`.
 
 **Status: compiles, and all laptop tests pass. Nothing here has run on the robot yet.**
 
@@ -32,14 +32,14 @@ All 21 Java files from the team's v2 zip were checked against the manual, the CA
 Start, HIVE, pods, Control Hub direction and drive names now live in one new file, **`RobotConfig.java`**. Before, each OpMode had its own copy, and they disagreed.
 
 ## Loading it into OnBot Java
-1. Upload **all 26 `.java` files** from https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/tree/920f3e5 and overwrite the old ones. How: [[OnBot Java Check]].
+1. Upload **all 26 `.java` files** from https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/tree/1df0671 and overwrite the old ones. How: [[OnBot Java Check]].
 2. **`RobotConfig.java` is new, and 15 of the other files use it.** Without it the build fails.
 3. `ShooterConfig` has no new settings. Keep your tuned copy if it already matches PR #3.
 
 Changed since the zip: `BioBuzzTeleOp`, `BlueTurretTeleOp`, `DriveAndShooterTeleOp`, `DriverTeleOp`, `DrivetrainModuleTest`, `ExampleAuto`, `MainTeleOp`, `MecanumOdometryRobot`, `PollenAutoNav`, `PulseFeedAuto`, `PurePursuitAuto`, `RightModuleTest`, `ShooterController`, `TurretAimTest`, `TurretAimer`, `TurretPodHeadingTest`, `TurretTeleOp`. New: `RobotConfig`. The zip's `ShooterPIDFTuner` and `ShooterVelocityTuner` were the old versions, so the newer PR #3 ones were kept.
 
 ## Check on the robot, in this order
-1. **Name the shared pod first.** One pod is plugged into a drive motor's encoder port (Abi, 2026-12-11). That port has only one name, so in `RobotConfig` set `Y_POD_NAME` (forward pod) or `X_POD_NAME` (sideways pod) to that drive motor's config name, for example `"lfMotor"`. **Until then every turret and odometry OpMode stops with "unable to find y_pod / x_pod".**
+1. **Load the new code.** The pod ports are already set in `RobotConfig`: Y pod on LF, X pod on LB. `y_pod` and `x_pod` are no longer needed in the robot configuration.
 2. **Pods.** *Turret Pod Heading Test*: push the robot forward → Y ticks go up. Push it left → X ticks go up. If not, flip `INVERT_Y_POD` or `INVERT_X_POD`.
 3. **Pod offsets.** Same test: press X, then turn the robot one full turn counterclockwise by hand. `from Y pod / X pod` should read about +360 for both. −360 means that pod's offset has the wrong sign.
 4. **Turret ratio.** See the next section.
@@ -81,7 +81,7 @@ Motor specs: [312 rpm](https://www.gobilda.com/5203-series-yellow-jacket-planeta
 ## Hardware answers (Abi, 2026-12-11)
 - **Shooter motor: 6000 rpm.** The gearbox was swapped, so its 312 rpm label is out of date. This matches `ShooterConfig` (28 ticks per turn, presets 1300–1600).
 - **The shooter motor has an encoder.** It just isn't visible in the photos.
-- **One pod shares a drive motor's encoder port** (7 motors + 2 pods = 9 encoders, 8 ports). Tested in simulation with either pod on any of the 4 drive ports. Which pod and which motor: [[Open Questions]] #21.
+- **Both pods use drive motor encoder ports:** Y pod on **LF**, X pod on **LB**. Drive motors don't need their own encoder cables; the code runs them without encoders. Tested in simulation with this wiring.
 - **The launcher points over the intake when the turret is at zero**, so `LAUNCHER_AT_ZERO_DEG = 0` is right.
 
 ## Hardware still to check
@@ -94,5 +94,5 @@ Motor specs: [312 rpm](https://www.gobilda.com/5203-series-yellow-jacket-planeta
 
 ## How it was tested
 - `onbot-compile-check.sh`: all 26 files compile on SDK 12.0.0 and 11.2.1. On 9.2.0, everything but the two camera files compiles (that SDK has no color-blob classes).
-- `tests/run-tests.sh`: 63 checks pass (the math tests run twice, the second time with a pod on a drive motor's port). The new `RobotMathTest` drives a simulated robot with the real classes: odometry, turret angles, Control Hub direction, `drive`, `strafe`, curves and Pure Pursuit.
+- `tests/run-tests.sh`: 63 checks pass (the math tests run twice, once for each set of drive motor names). The new `RobotMathTest` drives a simulated robot with the real classes: odometry, turret angles, Control Hub direction, `drive`, `strafe`, curves and Pure Pursuit.
 - The simulation uses pod positions read from the photos and CAD. It proves the math, not those measurements.

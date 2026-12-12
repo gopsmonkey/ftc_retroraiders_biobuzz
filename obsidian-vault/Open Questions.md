@@ -53,5 +53,6 @@ Answer these tonight if you can. Write the answer under each one.
 19. Does the ball leave over the front (intake) or the back when the turret is at zero? 
     - **Answer (Abi, 2026-12-11):** over the intake (front).
 20. Which drive names does the v2 configuration use, `lfMotor`… or `LF`…? The code accepts both, but one set is easier to live with.
-21. Which pod shares a drive motor's encoder port, and which motor's? ([[V2 Code Audit]], check 1)
+21. Which pod shares a drive motor's encoder port, and which motor's?
+    - **Answer (Abi, 2026-12-11):** both do. Y pod on LF, X pod on LB.
 22. Can the shooter wires reach when the turret turns 170° either way?

@@ -12,6 +12,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,8 @@ public class RobotMathTest {
     static final Map<String, Double> power = new HashMap<>();
     static final Map<String, Integer> target = new HashMap<>();
     static boolean liveDrive = false;
+    /** true = the configuration calls the drive motors LF, LB, RF, RB. */
+    static final boolean SHORT = Boolean.getBoolean("shortNames");
     static long lastNs;
 
     static void move(double fwd, double left, double turn) {
@@ -63,13 +66,13 @@ public class RobotMathTest {
             switch (m.getName()) {
                 case "setDirection": dir[0] = (DcMotorSimple.Direction) a[0]; return null;
                 case "getDirection": return dir[0];
-                case "setPower": power.put(name, (Double) a[0]); return null;
+                case "setPower": power.put(name.length() == 2 ? name.toLowerCase() + "Motor" : name, (Double) a[0]); return null;
                 case "setTargetPosition": target.put(name, (Integer) a[0]); return null;
                 case "getCurrentPosition":
                     // A pod may be plugged into a drive motor's port. The SDK flips the count of a REVERSE motor.
                     int flip = dir[0] == DcMotorSimple.Direction.REVERSE ? -1 : 1;
-                    if (name.equals(RobotConfig.Y_POD_NAME)) { simulate(); return flip * (int) Math.round(yPodIn * TICKS_PER_IN); }
-                    if (name.equals(RobotConfig.X_POD_NAME)) return flip * (int) Math.round(xPodIn * TICKS_PER_IN);
+                    if (Arrays.asList(RobotConfig.Y_POD).contains(name)) { simulate(); return flip * (int) Math.round(yPodIn * TICKS_PER_IN); }
+                    if (Arrays.asList(RobotConfig.X_POD).contains(name)) return flip * (int) Math.round(xPodIn * TICKS_PER_IN);
                     return target.getOrDefault(name, 0);   // turret: pretend it got there
                 case "isBusy": return false;
                 case "hashCode": return System.identityHashCode(p);
@@ -129,11 +132,11 @@ public class RobotMathTest {
 
     /** Odometry of one of the turret TeleOps: spin, push, and drive while spinning. Returns the worst error in inches. */
     static double teleOpOdometryError(LinearOpMode op) throws Exception {
-        HardwareMap map = hw(false);
-        map.get(DcMotor.class, "lfMotor").setDirection(DcMotorSimple.Direction.REVERSE);   // as the TeleOps do
-        map.get(DcMotor.class, "lbMotor").setDirection(DcMotorSimple.Direction.REVERSE);
-        set(op, op.getClass(), "yPod", map.get(DcMotor.class, RobotConfig.Y_POD_NAME));
-        set(op, op.getClass(), "xPod", map.get(DcMotor.class, RobotConfig.X_POD_NAME));
+        HardwareMap map = hw(SHORT);
+        RobotConfig.driveMotor(map, RobotConfig.LF).setDirection(DcMotorSimple.Direction.REVERSE);   // as the TeleOps do
+        RobotConfig.driveMotor(map, RobotConfig.LB).setDirection(DcMotorSimple.Direction.REVERSE);
+        set(op, op.getClass(), "yPod", RobotConfig.driveMotor(map, RobotConfig.Y_POD));
+        set(op, op.getClass(), "xPod", RobotConfig.driveMotor(map, RobotConfig.X_POD));
         set(op, op.getClass(), "imu", IMU_SIM);
         place(0, 0, 0);
         call(op, "resetPose");
@@ -200,7 +203,7 @@ public class RobotMathTest {
         check(e1 < 0.3 && e2 < 0.3, String.format("turret TeleOp odometry, spin + push + both: worst error %.2f / %.2f in", e1, e2));
 
         // ---- turret ----
-        TurretAimer turret = new TurretAimer(hw(false));
+        TurretAimer turret = new TurretAimer(hw(SHORT));
         turret.aimAt(RobotConfig.START_X, RobotConfig.START_Y, 0, RobotConfig.BLUE_HIVE_X, RobotConfig.blueCellY(true));
         double expect = Math.toDegrees(Math.atan2(15.8 + 36, 12.75 - 61));
         check(near(turret.getCommandedDeg(), expect, 0.01) && turret.isAimed(2), String.format("from F2 the turret turns %.1f deg left to face the far cell", expect));
@@ -217,7 +220,7 @@ public class RobotMathTest {
 
         // ---- library, closed loop: the simulated robot goes where the code sends it ----
         LinearOpMode op = new LinearOpMode() { @Override public void runOpMode() {} };
-        start(op, hw(false));
+        start(op, hw(SHORT));
         place(0, 0, 0); lastNs = System.nanoTime(); liveDrive = true;
         MecanumOdometryRobot r = new MecanumOdometryRobot(op);
         r.initialize(false);
@@ -238,7 +241,7 @@ public class RobotMathTest {
 
         // ---- Pure Pursuit, closed loop ----
         PurePursuitAuto pp = new PurePursuitAuto();
-        start(pp, hw(false));
+        start(pp, hw(SHORT));
         place(0, 0, 0); imuZero = h;
         final boolean[] done = {false};
         Thread t = new Thread(() -> { try { pp.runOpMode(); done[0] = true; } catch (Throwable e) { System.out.println("PurePursuit: " + e); } });

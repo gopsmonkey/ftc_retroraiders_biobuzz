@@ -23,11 +23,10 @@ run GateTest ""
 run PulseTest 's/FEED_TICKS_PER_BALL = [0-9]*;/FEED_TICKS_PER_BALL = 100;/'
 
 if [ -f "$SRC/RobotConfig.java" ]; then
-  for POD in y_pod lfMotor; do   # y_pod on its own port, then plugged into a (reversed) drive motor's port
+  for SHORT in false true; do   # drive motors named lfMotor..., then LF...
   W=$T/test-RobotMathTest; rm -rf "$W"; mkdir -p "$W/src" "$W/out"
   cp "$SRC"/*.java "$W/src/"; rm -f "$W/src/PollenAutoNav.java" "$W/src/ColorSamplerOpMode.java"   # camera files, not tested
-  sed -i.bak "s/ Y_POD_NAME = \"[^\"]*\"/ Y_POD_NAME = \"$POD\"/; s/ X_POD_NAME = \"[^\"]*\"/ X_POD_NAME = \"x_pod\"/" "$W/src/RobotConfig.java"
   "$JAVA_HOME/bin/javac" -nowarn -d "$W/out" -cp "$T/stubs:$CP" "$W"/src/*.java "$HERE/RobotMathTest.java" 2>&1 | grep -v "^Note:" || true
-  echo "=== RobotMathTest (forward pod = $POD) ==="; "$JAVA_HOME/bin/java" -cp "$W/out:$T/stubs:$CP" org.firstinspires.ftc.teamcode.RobotMathTest
+  echo "=== RobotMathTest (short motor names = $SHORT) ==="; "$JAVA_HOME/bin/java" -DshortNames=$SHORT -cp "$W/out:$T/stubs:$CP" org.firstinspires.ftc.teamcode.RobotMathTest
   done
 fi

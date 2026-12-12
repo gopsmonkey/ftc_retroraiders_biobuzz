@@ -15,7 +15,7 @@ Owners: **Sathwik** (robot, wiring, `MainTeleOp`), **Abraar** (shooter code bran
 
 ## Right now: v2 robot
 - [x] Shooter motor and encoder: 6000 rpm, encoder connected. (Abi, 2026-12-11)
-- [ ] **Name the shared pod in `RobotConfig`.** The turret OpModes can't start without it. ([[V2 Code Audit]], check 1)
+- [x] Pod ports set in `RobotConfig` (Y on LF, X on LB).
 - [ ] **Measure the turret ratio.** ([[V2 Code Audit]], "How to fix the turret ratio")
 - [ ] **Load `v2-turret` into OnBot Java**, all 26 files, including the new `RobotConfig`. ([[V2 Code Audit]], "Loading it")
 - [ ] **Do the rest of the 6 robot checks, in order**, before trusting the turret. ([[V2 Code Audit]], "Check on the robot")
