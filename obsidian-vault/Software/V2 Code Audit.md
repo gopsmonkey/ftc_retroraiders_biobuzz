@@ -88,6 +88,21 @@ Motor specs: [312 rpm](https://www.gobilda.com/5203-series-yellow-jacket-planeta
 - **Turret wires:** the turret can turn ±170° and the shooter wires run straight to it. Check that they reach without snagging.
 - The Expansion Hub light is blue in the photos. A photo can't show whether it's blinking ([[Sathwik Handoff]]).
 
+## Changed after the audit: the start spot (PR #4, `ce05a76`)
+The audit left `START_ROW = 2` (tile F2) in the code with a warning in the README. The team chose **tile D1** instead, so it is now fixed in code, on branch `start-d1` → [PR #4](https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/pull/4) into `v2-turret`.
+
+| File | Change |
+| --- | --- |
+| `RobotConfig` | `START_COLUMN 'D'` + `START_ROW 1`; `START_X` from `tileX`, `START_Y` from the wall minus the new `BACK_TO_CENTER_IN`; `START_HEADING_DEG 90` |
+| `PreloadShootLeaveAuto` | `LEAVE_POWER` −0.4 → **+0.4**. The back is on the wall now, so backward would reverse into it. |
+| `BlueTurretTeleOp` | Start-tile telemetry reads the column and heading instead of a hardcoded `F%d` |
+| `RobotMathTest` | The three F2-hardcoded checks now read `START_COLUMN` / `START_ROW` / `START_HEADING_DEG`, so the next start change won't turn the suite red |
+
+Why D1: column D sits on the blue HIVE's X, so the turret starts **0.6° off zero**. Legality and the numbers: [[Field Coordinates]].
+
+> [!warning] Paste `RobotConfig` and `BlueTurretTeleOp` together
+> `BlueTurretTeleOp` now reads `START_COLUMN`, which only exists in the new `RobotConfig`. The new TeleOp with the old config is the same `cannot find symbol` build failure that hit the team twice.
+
 ## Not done
 - **No single TeleOp aims the turret and shoots.** *Blue Turret TeleOp* only aims; *BioBuzz TeleOp* only shoots. Combining them is the next useful step.
 - The turret only aims. Shooter speed doesn't change with distance.
@@ -96,3 +111,7 @@ Motor specs: [312 rpm](https://www.gobilda.com/5203-series-yellow-jacket-planeta
 - `onbot-compile-check.sh`: all 26 files compile on SDK 12.0.0 and 11.2.1. On 9.2.0, everything but the two camera files compiles (that SDK has no color-blob classes).
 - `tests/run-tests.sh`: 63 checks pass (the math tests run twice, once for each set of drive motor names). The new `RobotMathTest` drives a simulated robot with the real classes: odometry, turret angles, Control Hub direction, `drive`, `strafe`, curves and Pure Pursuit.
 - The simulation uses pod positions read from the photos and CAD. It proves the math, not those measurements.
+- **Re-checked independently on 2026-12-11 (Prajin's session) with the D1 change applied:** all 26 files compile on SDK 12.0.0, and `run-tests.sh` gives 63 passes, 0 failures, across all four suites.
+
+> [!tip] Phantom camera-file errors = a stale cache
+> Running `onbot-compile-check.sh` with a temp dir left over from an earlier session reported `android.util.Size` and `ColorBlobLocatorProcessor` errors in the two camera files on SDK 12.0.0. They are **not real**: a clean `TMPDIR` compiles all 26 with 0 errors. If those errors appear, delete the cached dir (`$TMPDIR/onbot-check`) and run again.

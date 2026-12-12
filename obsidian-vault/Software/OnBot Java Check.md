@@ -46,7 +46,7 @@ These are problems with the robot's existing OnBot files, not with this code.
 - **Missing from the repo branch:** `PreloadShootLeaveAuto` (the AUTO), `ShooterMaxVelocityTest`, `ShooterLogger`.
 - **Old versions:** `ShooterPIDFTuner` and `ShooterVelocityTuner` must be Sathwik's originals. The new tuner needs `ShooterLogger`, which isn't there, yet the build passed.
 - Most of the rest is last season (DECODE) and test code. It builds today, so leave it alone at the event. Delete it after the meet to cut build risk and duplicate OpMode names.
-- **`ShooterConfig` and `ShooterController` must come from the same commit.** Mixing them gave `cannot find symbol FEED_TICKS_PER_BALL` (00:54).
+- **Files that share constants must come from the same commit.** Mixing versions gives `cannot find symbol`, which has broken the build twice: `ShooterConfig` + `ShooterController` (`FEED_TICKS_PER_BALL`, 2026-11-21 00:54) and, in v2, `RobotConfig` + `BlueTurretTeleOp` (`START_COLUMN`). When in doubt upload every file from one commit.
 - To copy files from GitHub for pasting, use raw links **pinned to a commit**, e.g. `https://raw.githubusercontent.com/gopsmonkey/ftc_retroraiders_biobuzz/7a10048/ShooterConfig.java`. Branch links can serve a cached old version.
 
 ## Not compile problems, but worth knowing
