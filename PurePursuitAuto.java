@@ -23,7 +23,7 @@ import java.util.ArrayList;
  * MecanumOdometryRobot.driveBezier() does the same job and is the version the other OpModes use.
  *
  * The path is relative to where the robot starts: x = forward, y = left. It needs 4 x 6 ft of open floor,
- * so don't run it from the match start (front against the blue wall).
+ * so don't run it from the match start spot (D1, back against the audience wall).
  * =====================================================================================
  */
 @Autonomous(name = "Pure Pursuit Auto (No Gradle)")
