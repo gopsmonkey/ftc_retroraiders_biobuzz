@@ -61,11 +61,13 @@ public class DriverTeleOp extends LinearOpMode {
         MecanumOdometryRobot robot = new MecanumOdometryRobot(this);
         robot.initialize(false); // false = skip auto telemetry spam during teleop
 
-        viperMotor = hardwareMap.get(DcMotorEx.class, VIPER_MOTOR_NAME);
-        viperMotor.setDirection(DcMotorEx.Direction.FORWARD); // flip to REVERSE if slide moves backward from what you expect
-        viperMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        viperMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        viperMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        viperMotor = hardwareMap.tryGet(DcMotorEx.class, VIPER_MOTOR_NAME);   // no viper slide seen on the v2 robot
+        if (viperMotor != null) {
+            viperMotor.setDirection(DcMotorEx.Direction.FORWARD); // flip to REVERSE if slide moves backward from what you expect
+            viperMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            viperMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            viperMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
 
         waitForStart();
         if (isStopRequested()) return;
@@ -84,12 +86,12 @@ public class DriverTeleOp extends LinearOpMode {
             robot.moveRobot(drive, strafe, turn);
 
             // ---- Viper slide ----
-            handleViperSlide();
+            if (viperMotor != null) handleViperSlide();
 
             telemetry.addData("Drive", "%.2f", drive);
             telemetry.addData("Strafe", "%.2f", strafe);
             telemetry.addData("Turn", "%.2f", turn);
-            telemetry.addData("Viper pos", viperMotor.getCurrentPosition());
+            telemetry.addData("Viper pos", viperMotor == null ? "not in config" : viperMotor.getCurrentPosition());
             telemetry.addData("Viper mode", viperInManualMode ? "manual" : "preset");
             telemetry.update();
         }

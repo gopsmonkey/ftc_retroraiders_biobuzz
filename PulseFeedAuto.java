@@ -19,6 +19,7 @@ public class PulseFeedAuto extends LinearOpMode {
         shooter.setIntakeRequest(ShooterController.IntakeRequest.OFF);
 
         telemetry.addLine("Ready. Spins up, waits for speed, then pulses the intake forward.");
+        if (!ShooterConfig.INTAKE_HAS_ENCODER) telemetry.addLine("WON'T FEED: pulses need INTAKE_HAS_ENCODER = true");
         telemetry.update();
         waitForStart();
         if (isStopRequested()) return;

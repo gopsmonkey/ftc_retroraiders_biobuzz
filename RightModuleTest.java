@@ -28,9 +28,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @TeleOp(name = "Right Module Test", group = "Diagnostic")
 public class RightModuleTest extends LinearOpMode {
 
-    // ============ EDIT THESE ============
-    private static final String RF_MOTOR_NAME = "rfMotor"; // must match your hardware config
-    private static final String RB_MOTOR_NAME = "rbMotor"; // must match your hardware config
+    // ============ EDIT THESE ============ (motor names are in RobotConfig)
     private static final double TEST_POWER = 0.4;          // power for the buttons
 
     // Flip to REVERSE if that wheel rolls backward when it should go forward
@@ -40,8 +38,8 @@ public class RightModuleTest extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        DcMotor rf = hardwareMap.get(DcMotor.class, RF_MOTOR_NAME);
-        DcMotor rb = hardwareMap.get(DcMotor.class, RB_MOTOR_NAME);
+        DcMotor rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        DcMotor rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
 
         rf.setDirection(RF_DIRECTION);
         rb.setDirection(RB_DIRECTION);

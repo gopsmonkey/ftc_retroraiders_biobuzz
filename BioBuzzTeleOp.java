@@ -53,10 +53,10 @@ public class BioBuzzTeleOp extends LinearOpMode {
         // FIX: hardcoded PIDF applied here in init, every time, so a power cycle can't lose it.
         ShooterController shooter = new ShooterController(hardwareMap);
 
-        DcMotor lf = hardwareMap.get(DcMotor.class, ShooterConfig.LF_MOTOR_NAME);
-        DcMotor lb = hardwareMap.get(DcMotor.class, ShooterConfig.LB_MOTOR_NAME);
-        DcMotor rf = hardwareMap.get(DcMotor.class, ShooterConfig.RF_MOTOR_NAME);
-        DcMotor rb = hardwareMap.get(DcMotor.class, ShooterConfig.RB_MOTOR_NAME);
+        DcMotor lf = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        DcMotor lb = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        DcMotor rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        DcMotor rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
         lf.setDirection(LF_DIRECTION);
         lb.setDirection(LB_DIRECTION);
         rf.setDirection(RF_DIRECTION);

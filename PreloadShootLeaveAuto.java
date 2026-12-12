@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * Simplest useful AUTO: shoot the 4 preloads from the start spot, then LEAVE.
  * Every number marked TUNE must be set on the practice field before the first match.
  * Set SHOOT_FIRST = false for a LEAVE-only auto (3 pts, can't go wrong).
+ * The v2 robot starts with its front against the blue wall (RobotConfig), so it leaves BACKWARD.
+ * This does not aim the turret: the launcher shoots wherever it points at INIT.
  */
 @Autonomous(name = "Preload Shoot + Leave", group = "Match", preselectTeleOp = "BioBuzz TeleOp")
 public class PreloadShootLeaveAuto extends LinearOpMode {
@@ -18,7 +20,7 @@ public class PreloadShootLeaveAuto extends LinearOpMode {
     private static final double SHOOT_VELOCITY = ShooterConfig.PRESET_MID; // TUNE: speed that hits from the start spot
     private static final double SPINUP_TIMEOUT_S = 3.0;  // if not at speed by then, feed anyway
     private static final double FEED_TIME_S = 6.0;       // TUNE: long enough for all 4 preloads
-    private static final double LEAVE_POWER = 0.4;       // TUNE: + = forward, - = backward
+    private static final double LEAVE_POWER = -0.4;      // TUNE: + = forward (into the wall), - = backward (onto the field)
     private static final double LEAVE_TIME_S = 1.0;      // TUNE: just enough to get off the wall; stay on our side (G402)
 
     @Override
@@ -26,10 +28,10 @@ public class PreloadShootLeaveAuto extends LinearOpMode {
         ShooterController.enableBulkCaching(hardwareMap);
         ShooterController shooter = new ShooterController(hardwareMap);
 
-        DcMotor lf = hardwareMap.get(DcMotor.class, ShooterConfig.LF_MOTOR_NAME);
-        DcMotor lb = hardwareMap.get(DcMotor.class, ShooterConfig.LB_MOTOR_NAME);
-        DcMotor rf = hardwareMap.get(DcMotor.class, ShooterConfig.RF_MOTOR_NAME);
-        DcMotor rb = hardwareMap.get(DcMotor.class, ShooterConfig.RB_MOTOR_NAME);
+        DcMotor lf = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        DcMotor lb = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        DcMotor rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        DcMotor rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
         lf.setDirection(DcMotorSimple.Direction.REVERSE);
         lb.setDirection(DcMotorSimple.Direction.REVERSE);
         rf.setDirection(DcMotorSimple.Direction.FORWARD);

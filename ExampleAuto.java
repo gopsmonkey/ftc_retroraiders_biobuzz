@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 /**
  * Example Autonomous OpMode using MecanumOdometryRobot.
+ * It drives 24 in FORWARD first, so don't run it from the match start (front against the blue wall). Use open floor.
  * Paste this as a SEPARATE file in OnBot Java: ExampleAuto.java
  * (You need BOTH MecanumOdometryRobot.java and this file for it to build/run.)
  */

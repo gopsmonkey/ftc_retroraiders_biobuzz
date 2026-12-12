@@ -49,10 +49,10 @@ public class ShooterVelocityTuner extends LinearOpMode {
         shooter.setIntakeManaged(false);
         DcMotor intakeMotor = hardwareMap.get(DcMotor.class, ShooterConfig.INTAKE_MOTOR_NAME);
 
-        DcMotor lf = hardwareMap.get(DcMotor.class, ShooterConfig.LF_MOTOR_NAME);
-        DcMotor lb = hardwareMap.get(DcMotor.class, ShooterConfig.LB_MOTOR_NAME);
-        DcMotor rf = hardwareMap.get(DcMotor.class, ShooterConfig.RF_MOTOR_NAME);
-        DcMotor rb = hardwareMap.get(DcMotor.class, ShooterConfig.RB_MOTOR_NAME);
+        DcMotor lf = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        DcMotor lb = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        DcMotor rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        DcMotor rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
 
         lf.setDirection(LF_DIRECTION);
         lb.setDirection(LB_DIRECTION);

@@ -9,10 +9,6 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @TeleOp(name = "Drive And Shooter", group = "Main")
 public class DriveAndShooterTeleOp extends LinearOpMode {
 
-    private static final String LF_MOTOR_NAME = "lfMotor";
-    private static final String LB_MOTOR_NAME = "lbMotor";
-    private static final String RF_MOTOR_NAME = "rfMotor";
-    private static final String RB_MOTOR_NAME = "rbMotor";
     private static final String SHOOTER_MOTOR_NAME = "shooterMotor";
 
     private static final DcMotorSimple.Direction LF_DIRECTION = DcMotorSimple.Direction.REVERSE;
@@ -25,7 +21,7 @@ public class DriveAndShooterTeleOp extends LinearOpMode {
     private static final double SPEED_SCALE = 1.0;
 
     private static final double VELOCITY_STEP = 100;
-    private static final double MAX_TARGET_VELOCITY = 6000;
+    private static final double MAX_TARGET_VELOCITY = ShooterConfig.maxTarget();
 
     private boolean shooterRunning = false;
     private int shooterDirection = 1;
@@ -35,10 +31,10 @@ public class DriveAndShooterTeleOp extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        DcMotor lf = hardwareMap.get(DcMotor.class, LF_MOTOR_NAME);
-        DcMotor lb = hardwareMap.get(DcMotor.class, LB_MOTOR_NAME);
-        DcMotor rf = hardwareMap.get(DcMotor.class, RF_MOTOR_NAME);
-        DcMotor rb = hardwareMap.get(DcMotor.class, RB_MOTOR_NAME);
+        DcMotor lf = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        DcMotor lb = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        DcMotor rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        DcMotor rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
         DcMotorEx shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_MOTOR_NAME);
 
         lf.setDirection(LF_DIRECTION);

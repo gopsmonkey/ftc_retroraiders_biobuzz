@@ -10,10 +10,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 @TeleOp(name = "Main TeleOp", group = "Main")
 public class MainTeleOp extends LinearOpMode {
 
-    private static final String LF_MOTOR_NAME = "lfMotor";
-    private static final String LB_MOTOR_NAME = "lbMotor";
-    private static final String RF_MOTOR_NAME = "rfMotor";
-    private static final String RB_MOTOR_NAME = "rbMotor";
     private static final String INTAKE_MOTOR_NAME = "intakeMotor";
     private static final String SHOOTER_MOTOR_NAME = "shooterMotor";
     private static final String FLOWER_SERVO_1_NAME = "flowerServo1";
@@ -31,7 +27,7 @@ public class MainTeleOp extends LinearOpMode {
     private static final double SPEED_SCALE = 1.0;
 
     private static final double INTAKE_POWER = 1.0;
-    private static final double SHOOTER_VELOCITY = 2000;
+    private static final double SHOOTER_VELOCITY = ShooterConfig.SHOOTER_SIGN * ShooterConfig.PRESET_MID;
 
     private static final Servo.Direction FLOWER_SERVO_1_DIRECTION = Servo.Direction.FORWARD;
     private static final Servo.Direction FLOWER_SERVO_2_DIRECTION = Servo.Direction.REVERSE;
@@ -42,14 +38,14 @@ public class MainTeleOp extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        DcMotor lf = hardwareMap.get(DcMotor.class, LF_MOTOR_NAME);
-        DcMotor lb = hardwareMap.get(DcMotor.class, LB_MOTOR_NAME);
-        DcMotor rf = hardwareMap.get(DcMotor.class, RF_MOTOR_NAME);
-        DcMotor rb = hardwareMap.get(DcMotor.class, RB_MOTOR_NAME);
+        DcMotor lf = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        DcMotor lb = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        DcMotor rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        DcMotor rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
         DcMotor intake = hardwareMap.get(DcMotor.class, INTAKE_MOTOR_NAME);
         DcMotorEx shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_MOTOR_NAME);
-        Servo flower1 = hardwareMap.get(Servo.class, FLOWER_SERVO_1_NAME);
-        Servo flower2 = hardwareMap.get(Servo.class, FLOWER_SERVO_2_NAME);
+        Servo flower1 = hardwareMap.tryGet(Servo.class, FLOWER_SERVO_1_NAME);
+        Servo flower2 = hardwareMap.tryGet(Servo.class, FLOWER_SERVO_2_NAME);
 
         lf.setDirection(LF_DIRECTION);
         lb.setDirection(LB_DIRECTION);
@@ -57,8 +53,8 @@ public class MainTeleOp extends LinearOpMode {
         rb.setDirection(RB_DIRECTION);
         intake.setDirection(INTAKE_DIRECTION);
         shooter.setDirection(SHOOTER_DIRECTION);
-        flower1.setDirection(FLOWER_SERVO_1_DIRECTION);
-        flower2.setDirection(FLOWER_SERVO_2_DIRECTION);
+        if (flower1 != null) flower1.setDirection(FLOWER_SERVO_1_DIRECTION);   // none seen on the v2 robot
+        if (flower2 != null) flower2.setDirection(FLOWER_SERVO_2_DIRECTION);
 
         DcMotor[] driveMotors = {lf, lb, rf, rb};
         for (DcMotor m : driveMotors) {
@@ -73,9 +69,6 @@ public class MainTeleOp extends LinearOpMode {
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        flower1.setPosition(FLOWER_SERVO_1_UP);
-        flower2.setPosition(FLOWER_SERVO_2_UP);
 
         double intakePower = 0;
         boolean shooterOn = false;
@@ -130,8 +123,8 @@ public class MainTeleOp extends LinearOpMode {
             } else if (gamepad1.x || gamepad1.y) {
                 flowerDown = false;
             }
-            flower1.setPosition(flowerDown ? FLOWER_SERVO_1_DOWN : FLOWER_SERVO_1_UP);
-            flower2.setPosition(flowerDown ? FLOWER_SERVO_2_DOWN : FLOWER_SERVO_2_UP);
+            if (flower1 != null) flower1.setPosition(flowerDown ? FLOWER_SERVO_1_DOWN : FLOWER_SERVO_1_UP);
+            if (flower2 != null) flower2.setPosition(flowerDown ? FLOWER_SERVO_2_DOWN : FLOWER_SERVO_2_UP);
 
             telemetry.addData("Drive / Strafe / Turn", "%.2f / %.2f / %.2f", drive, strafe, turn);
             telemetry.addData("Intake power", "%.2f", intakePower);

@@ -24,11 +24,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @TeleOp(name = "Drivetrain Module Test", group = "Diagnostic")
 public class DrivetrainModuleTest extends LinearOpMode {
 
-    // ============ EDIT THESE ============
-    private static final String LF_MOTOR_NAME = "lfMotor"; // must match your hardware config
-    private static final String LB_MOTOR_NAME = "lbMotor";
-    private static final String RF_MOTOR_NAME = "rfMotor";
-    private static final String RB_MOTOR_NAME = "rbMotor";
+    // ============ EDIT THESE ============ (motor names are in RobotConfig)
 
     // Left motors face the opposite way, so they usually need REVERSE.
     private static final DcMotorSimple.Direction LF_DIRECTION = DcMotorSimple.Direction.REVERSE;
@@ -43,10 +39,10 @@ public class DrivetrainModuleTest extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        DcMotor lf = hardwareMap.get(DcMotor.class, LF_MOTOR_NAME);
-        DcMotor lb = hardwareMap.get(DcMotor.class, LB_MOTOR_NAME);
-        DcMotor rf = hardwareMap.get(DcMotor.class, RF_MOTOR_NAME);
-        DcMotor rb = hardwareMap.get(DcMotor.class, RB_MOTOR_NAME);
+        DcMotor lf = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        DcMotor lb = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        DcMotor rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        DcMotor rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
 
         lf.setDirection(LF_DIRECTION);
         lb.setDirection(LB_DIRECTION);

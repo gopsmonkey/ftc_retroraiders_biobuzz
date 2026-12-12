@@ -31,6 +31,9 @@ import java.util.List;
  *     real game piece or the manual (kickoff Sept 12). Use FTC Dashboard
  *     or the live camera preview to dial it in rather than guessing.
  *
+ * v2 ROBOT (2026-12-11): the photos show NO camera on it. This can't run until a webcam is mounted.
+ * The detector below uses ColorRange.YELLOW.
+ *
  * ASSUMPTIONS
  *  - Mecanum drivetrain: lfMotor, rfMotor, lbMotor, rbMotor, with the same
  *    direction convention (left side reversed) and yaw sign convention
@@ -56,13 +59,6 @@ public class PollenAutoNav extends LinearOpMode {
     // Camera working resolution used for vision processing.
     private static final int CAMERA_WIDTH = 320;
     private static final int CAMERA_HEIGHT = 240;
-
-    // TODO: TUNE THIS once you have real pollen or the color spec from the
-    // manual. Start broad, then narrow it down with live telemetry /
-    // FTC Dashboard rather than redeploying code every time.
-    private static final float[] POLLEN_HUE_RANGE = {20f, 35f};   // hue degrees
-    private static final float[] POLLEN_SAT_RANGE = {80f, 255f};  // saturation
-    private static final float[] POLLEN_VAL_RANGE = {80f, 255f};  // value/brightness
 
     // Blob filtering -- reject anything that isn't plausibly a round pollen.
     private static final double MIN_BLOB_AREA_PX = 60;
@@ -277,10 +273,10 @@ public class PollenAutoNav extends LinearOpMode {
     // ======================= INIT HELPERS =============================
 
     private void initHardware() {
-        lfMotor = hardwareMap.get(DcMotor.class, "lfMotor");
-        rfMotor = hardwareMap.get(DcMotor.class, "rfMotor");
-        lbMotor = hardwareMap.get(DcMotor.class, "lbMotor");
-        rbMotor = hardwareMap.get(DcMotor.class, "rbMotor");
+        lfMotor = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        rfMotor = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        lbMotor = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        rbMotor = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
 
         // Same direction convention as MecanumOdometryRobot/DriverTeleOp: left side
         // reversed so positive power on all four motors drives straight forward.

@@ -31,9 +31,9 @@ public class ShooterController {
         OFF,
         /** Shooter off: collect at INTAKE_COLLECT_POWER. Shooter on: gated feed into the flywheel. */
         IN,
-        /** Reverse at collect power (clearing jams). Never gated. */
+        /** One short pull-back (UNLOAD_REV_FRACTION) per press, then hold still. No encoder: reverse while held. */
         OUT,
-        /** Forward at collect power, ignoring the flywheel speed entirely (driver's LT). Never gated. */
+        /** Forward at INTAKE_FEED_VELOCITY, ignoring the flywheel speed entirely (driver's RB). Never gated. */
         COLLECT,
         /** Run the intake backwards while held (driver's LT). Never gated. */
         REVERSE
@@ -67,9 +67,12 @@ public class ShooterController {
     private double lastIntakeVelocity = Double.NaN;
     /** Re-send everything this often anyway, in case a hub reset (the Expansion Hub has been dropping out). */
     private static final double WRITE_REFRESH_MS = 500;
-    /** LB pull-back: intake motor ticks per output rev. 28 = 6000 rpm motor. Set to YOUR intake motor's CPR (1:1 chain). */
+    /**
+     * LB pull-back unit. 28 ticks = one turn of the bare motor; behind a gearbox the rollers turn much less.
+     * The two fractions below were tuned by feel with 28, so changing this number rescales both.
+     */
     private static final double INTAKE_TICKS_PER_REV = 28;
-    /** How far LB backs the intake up, as a fraction of one rev (0.8 rev). */
+    /** How far LB backs the intake up, in revs. */
     private static final double UNLOAD_REV_FRACTION = 1.0;
     /** Autonomous feed pulse distance in revs (fixed at 2.3 x 0.8 = 1.84 rev; independent of the LB value). */
     private static final double FEED_PULSE_REV_FRACTION = 2.3 * 0.8;
@@ -244,7 +247,7 @@ public class ShooterController {
         boolean unloadEnabled = ShooterConfig.INTAKE_HAS_ENCODER && UNLOAD_REV_FRACTION > 0;
         boolean startPull = outRequest && !lastOutRequest;
         boolean startFeed = pendingFeedPulse;
-        pendingFeedPulse = false;
+        if (!unloading) pendingFeedPulse = false;   // asked for during a pull-back: keep it for when that ends
         if ((startPull || startFeed) && unloadEnabled && !unloading) {
             pulseDir = startFeed ? 1 : -1;
             int ticks = (int) Math.round(INTAKE_TICKS_PER_REV * (startFeed ? FEED_PULSE_REV_FRACTION : UNLOAD_REV_FRACTION));
@@ -266,7 +269,7 @@ public class ShooterController {
                 lastIntakeVelocity = Double.NaN;
             } else {
                 feeding = false;
-                intakeOutput = -UNLOAD_POWER;
+                intakeOutput = pulseDir * UNLOAD_POWER;
                 intakeMode = pulseDir > 0 ? "FEED PULSE (1.84 rev)" : "UNLOAD (pull back 1.0 rev)";
                 return;
             }
