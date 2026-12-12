@@ -30,7 +30,7 @@ Back to [[FTC Home]] · Names in the config: [[Hardware Config Names]] · Source
 | Drivetrain | Mecanum, 4 motors in two chained side modules | [[Hardware Config Names]] |
 | Odometry | Two goBILDA 4-bar pods. `y_pod` (forward) is inside the right plate; `x_pod` (sideways) is on the left, ahead of the front drive motors. | `RobotConfig`, `MecanumOdometryRobot` |
 | **Turret (new)** | goBILDA 105 mm gear-driven turret on the top plate, behind the intake. The small drive gear is on the right. Zero = launcher pointing straight forward. | `turret`, `TurretAimer` |
-| Launcher | One flywheel on the turret, inside a printed cup. Motor label: 312 rpm (see [[V2 Code Audit]]). | `shooterMotor`, at-speed gate ([[PR 3 - Intake Brake and One-Ball Feed]]) |
+| Launcher | One flywheel on the turret, inside a printed cup. 6000 rpm motor with encoder (the label says 312 rpm, but the gearbox was swapped). | `shooterMotor`, at-speed gate ([[PR 3 - Intake Brake and One-Ball Feed]]) |
 | Intake | Full-width roller across the front, then two shafts of small wheels up to the turret. One motor drives it all by chain. | `intakeMotor`, with encoder |
 | Sensors | Encoders only. Battery voltage via the hubs. | — |
 
@@ -38,7 +38,7 @@ Back to [[FTC Home]] · Names in the config: [[Hardware Config Names]] · Source
 
 **Real robot vs CAD:** the CAD's arm with the flat pink plate above the intake isn't on the real robot, and the CAD shows no hubs or wiring.
 
-Budget: 7 of 8 motors (4 drive + shooter + intake + turret). Encoder ports are short by one: [[V2 Code Audit]]. Size: 18 in cube at the start, 18 × 24 × 29 in extended ([[BIOBUZZ Rules and Scoring]]).
+Budget: 7 of 8 motors (4 drive + shooter + intake + turret). One odometry pod shares a drive motor's encoder port: [[V2 Code Audit]]. Size: 18 in cube at the start, 18 × 24 × 29 in extended ([[BIOBUZZ Rules and Scoring]]).
 
 ### Photos (2026-12-11)
 ![[v2-right-side-control-hub-2026-12-11.jpg]]

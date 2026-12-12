@@ -22,7 +22,7 @@ Answer these tonight if you can. Write the answer under each one.
 ## Robot
 6. Exactly which shooter motor (6000 rpm Yellow Jacket 1:1?) and what flywheel diameter? That sets maxV and the presets.
     - **Answer:** Partly. One gecko-wheel flywheel, no turret ([[Robot Overview]]). Motor model and wheel diameter still unconfirmed.
-    - **v2 (photos, 2026-12-11):** the label reads goBILDA 5203-2402-0019, 312 rpm, and there is now a turret. Was the gearbox swapped? See [[V2 Code Audit]].
+    - **v2 (photos, 2026-12-11):** the label reads goBILDA 5203-2402-0019, 312 rpm, and there is now a turret. **Answer (Abi, 2026-12-11):** the gearbox was swapped, so the motor is 6000 rpm. Wheel diameter is still unconfirmed.
 7. Is the intake motor's encoder cable plugged in?
     - **Answer (2026-11-21):** Yes. An encoder cable was added on 2026-11-20 (Prajin), so `INTAKE_HAS_ENCODER = true` (PR #3).
 8. Can the hood gap be adjusted, or is it fixed by the print?
@@ -50,7 +50,8 @@ Answer these tonight if you can. Write the answer under each one.
 18. Has the driver practiced RB + RT (feed override) and the unjam buttons? ([[Code Check - Night Before]])
 
 ## Added 2026-12-11 (v2)
-19. Does the ball leave over the front (intake) or the back when the turret is at zero? ([[V2 Code Audit]], check 3)
+19. Does the ball leave over the front (intake) or the back when the turret is at zero? 
+    - **Answer (Abi, 2026-12-11):** over the intake (front).
 20. Which drive names does the v2 configuration use, `lfMotor`… or `LF`…? The code accepts both, but one set is easier to live with.
-21. Where are the two pods plugged in? ([[V2 Code Audit]], "Not enough ports")
+21. Which pod shares a drive motor's encoder port, and which motor's? ([[V2 Code Audit]], check 1)
 22. Can the shooter wires reach when the turret turns 170° either way?

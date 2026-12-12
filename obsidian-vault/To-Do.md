@@ -14,11 +14,11 @@ Owners: **Sathwik** (robot, wiring, `MainTeleOp`), **Abraar** (shooter code bran
 > Its code was checked and fixed, and is on branch **`v2-turret`**: [[V2 Code Audit]]. It compiles and passes the laptop tests. **It has not run on the robot yet.**
 
 ## Right now: v2 robot
-- [ ] **Check the shooter motor.** Its label says 312 rpm, which is too slow to launch. ([[V2 Code Audit]], "Hardware problems")
-- [ ] **Plug an encoder cable into the shooter motor.** None is visible in the photos, and speed control needs it.
-- [ ] **Decide which motor shares its encoder port with a pod.** 9 encoders, 8 ports. ([[V2 Code Audit]])
+- [x] Shooter motor and encoder: 6000 rpm, encoder connected. (Abi, 2026-12-11)
+- [ ] **Name the shared pod in `RobotConfig`.** The turret OpModes can't start without it. ([[V2 Code Audit]], check 1)
+- [ ] **Measure the turret ratio.** ([[V2 Code Audit]], "How to fix the turret ratio")
 - [ ] **Load `v2-turret` into OnBot Java**, all 26 files, including the new `RobotConfig`. ([[V2 Code Audit]], "Loading it")
-- [ ] **Do the 6 robot checks, in order**, before trusting the turret. ([[V2 Code Audit]], "Check on the robot")
+- [ ] **Do the rest of the 6 robot checks, in order**, before trusting the turret. ([[V2 Code Audit]], "Check on the robot")
 - [ ] **Decide the match start tile.** F2 is our LOADING ZONE, so it isn't legal. F3 is. ([[Field Coordinates]])
 - [ ] **One TeleOp that aims and shoots.** Today they are two separate OpModes. (team, or ask Claude)
 - [ ] Open a PR for `v2-turret`, or merge it. ([[Repo and Branches]])

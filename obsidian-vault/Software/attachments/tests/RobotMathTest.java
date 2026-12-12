@@ -66,8 +66,10 @@ public class RobotMathTest {
                 case "setPower": power.put(name, (Double) a[0]); return null;
                 case "setTargetPosition": target.put(name, (Integer) a[0]); return null;
                 case "getCurrentPosition":
-                    if (name.equals("y_pod")) { simulate(); return (int) Math.round(yPodIn * TICKS_PER_IN); }
-                    if (name.equals("x_pod")) return (int) Math.round(xPodIn * TICKS_PER_IN);
+                    // A pod may be plugged into a drive motor's port. The SDK flips the count of a REVERSE motor.
+                    int flip = dir[0] == DcMotorSimple.Direction.REVERSE ? -1 : 1;
+                    if (name.equals(RobotConfig.Y_POD_NAME)) { simulate(); return flip * (int) Math.round(yPodIn * TICKS_PER_IN); }
+                    if (name.equals(RobotConfig.X_POD_NAME)) return flip * (int) Math.round(xPodIn * TICKS_PER_IN);
                     return target.getOrDefault(name, 0);   // turret: pretend it got there
                 case "isBusy": return false;
                 case "hashCode": return System.identityHashCode(p);
@@ -128,8 +130,10 @@ public class RobotMathTest {
     /** Odometry of one of the turret TeleOps: spin, push, and drive while spinning. Returns the worst error in inches. */
     static double teleOpOdometryError(LinearOpMode op) throws Exception {
         HardwareMap map = hw(false);
-        set(op, op.getClass(), "yPod", map.get(DcMotor.class, "y_pod"));
-        set(op, op.getClass(), "xPod", map.get(DcMotor.class, "x_pod"));
+        map.get(DcMotor.class, "lfMotor").setDirection(DcMotorSimple.Direction.REVERSE);   // as the TeleOps do
+        map.get(DcMotor.class, "lbMotor").setDirection(DcMotorSimple.Direction.REVERSE);
+        set(op, op.getClass(), "yPod", map.get(DcMotor.class, RobotConfig.Y_POD_NAME));
+        set(op, op.getClass(), "xPod", map.get(DcMotor.class, RobotConfig.X_POD_NAME));
         set(op, op.getClass(), "imu", IMU_SIM);
         place(0, 0, 0);
         call(op, "resetPose");

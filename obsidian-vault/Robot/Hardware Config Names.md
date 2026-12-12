@@ -10,7 +10,7 @@ The Robot Configuration on the Driver Station must use exactly these names (from
 
 | Name | Device | Direction | Mode | Notes |
 | --- | --- | --- | --- | --- |
-| `shooterMotor` | Flywheel. The v2 label says 312 rpm ([[V2 Code Audit]]) | FORWARD | RUN_USING_ENCODER, FLOAT | Encoder required. Launch velocity **−1375** (`SHOOTER_SIGN = -1`, PR #3) |
+| `shooterMotor` | Flywheel, 6000 rpm Yellow Jacket (28 CPR). Its label still says 312 rpm; the gearbox was swapped | FORWARD | RUN_USING_ENCODER, FLOAT | Encoder required. Launch velocity **−1375** (`SHOOTER_SIGN = -1`, PR #3) |
 | `intakeMotor` | **One motor, all rollers chained** (big intake + the two mini wheels under the flywheel) | FORWARD | RUN_USING_ENCODER (encoder added 2026-11-20) | BRAKE |
 | `turret` | Turret motor (v2) | FORWARD | RUN_TO_POSITION | BRAKE. Zero is wherever it points at INIT |
 | `lfMotor` | Drive, left front | REVERSE | RUN_WITHOUT_ENCODER | BRAKE |
