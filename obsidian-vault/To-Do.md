@@ -13,6 +13,11 @@ Owners: **Sathwik** (robot, wiring, `MainTeleOp`), **Abraar** (shooter code bran
 > **v2 of the robot is built** (turret, odometry, stronger shooter): [[Robot Overview]].
 > Its code was checked and fixed, and is on branch **`v2-turret`**: [[V2 Code Audit]]. It compiles and passes the laptop tests. **It has not run on the robot yet.**
 
+## Competition day (2026-12-12)
+The turret is dropped for today: not enough time (Abi).
+- [ ] **Load and tune [[Comp Auto]].** Start at D6 (blue) or C1 (red), **not D1**.
+- [ ] Push the code that is on the robot now, including `ShooterConfig`.
+
 ## Right now: v2 robot
 - [x] Shooter motor and encoder: 6000 rpm, encoder connected. (Abi, 2026-12-11)
 - [x] Pod ports set in `RobotConfig` (Y on LF, X on LB).

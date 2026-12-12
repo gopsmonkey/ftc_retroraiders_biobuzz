@@ -42,6 +42,7 @@ FTC team Retro Raiders (26603), season BIOBUZZ 2026-27. Start at `FTC Home.md`, 
 | Branches and commits | `Software/Repo and Branches.md` |
 | Pedro Pathing: OnBot blocker, our localizer constants, coordinates, AUTO ideas | `Software/Pedro Pathing Plan.md` |
 | Night-before code check: compile result, risks, patches, backup plan | `Software/Code Check - Night Before.md` |
+| **Competition AUTO (no turret), start tiles D6 / C1** | `Software/Comp Auto.md` |
 | Simple AUTO (shoot preloads + LEAVE) | `Software/Preload Shoot + Leave Auto.md` |
 | 30 fps video measurements | `Shooter/Second Video Analysis (30 fps).md` |
 | Mechanical fixes that need no big prints | `Shooter/Small Fixes Without Reprinting.md` |

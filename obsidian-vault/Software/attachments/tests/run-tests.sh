@@ -30,3 +30,15 @@ if [ -f "$SRC/RobotConfig.java" ]; then
   echo "=== RobotMathTest (short motor names = $SHORT) ==="; "$JAVA_HOME/bin/java" -DshortNames=$SHORT -cp "$W/out:$T/stubs:$CP" org.firstinspires.ftc.teamcode.RobotMathTest
   done
 fi
+
+if [ -f "$SRC/CompAuto.java" ]; then   # about 35 s: each case plays a full 30 s AUTO
+  W=$T/test-CompAuto; rm -rf "$W"; mkdir -p "$W/out"
+  "$JAVA_HOME/bin/javac" -nowarn -d "$W/out" -cp "$T/stubs:$CP" "$SRC"/{CompAuto,RobotConfig,ShooterConfig,ShooterController}.java "$HERE/CompAutoTest.java" 2>&1 | grep -v "^Note:" || true
+  echo "=== CompAutoTest ==="
+  for C in blue red blue-leave blue-park red-park blue-deadpods blue-park-crooked blue-park-swapped blue-backwards blue-noshooterencoder; do
+    "$JAVA_HOME/bin/java" -cp "$W/out:$T/stubs:$CP" org.firstinspires.ftc.teamcode.CompAutoTest $C > "$W/$C.txt" 2>&1 &
+  done
+  wait
+  cat "$W"/*.txt
+  if grep -q "^FAIL\|Exception" "$W"/*.txt; then echo "COMP AUTO FAILED"; exit 1; else echo "ALL PASS"; fi
+fi
