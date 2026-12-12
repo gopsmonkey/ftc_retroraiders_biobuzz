@@ -27,9 +27,10 @@ The team uses **OnBot Java** (no Android Studio). Upload every `.java` file with
 ## Field coordinates (`RobotConfig`)
 Inches from the field center. +X points at the **blue wall** (tiles A to F), +Y points **away from the audience** (rows 1 to 6). Heading 0 faces the blue wall and counterclockwise is positive. Tile centers are at -60, -36, -12, 12, 36, 60.
 
-- The code starts at **F2**: `(61, -36)`, heading 0, front touching the blue wall.
-- **F2 is the Blue LOADING ZONE, and rule G304.E says a robot may not start in it.** For a match, set `START_ROW = 3` (tile F3).
-- The HIVE cells open outward. From F2 at match start, the raised blue cell opens **away** from the robot.
+- The code starts at **D1**: `(12, -61)`, heading 90, **back** touching the audience wall, facing up the field.
+- Column D sits on the blue HIVE's X (D center 12 in, blue cell 12.75 in), so the hive is almost straight ahead and the turret starts near zero. D1 is clear of both LOADING ZONES (G304.E) and touches the perimeter (G304.C).
+- Change the spot with `START_COLUMN` / `START_ROW` in `RobotConfig`. `PreloadShootLeaveAuto` leaves **forward** (`LEAVE_POWER = +0.4`) because the back is on the wall; flip the sign if the start spot turns around.
+- The HIVE cells open outward. At match start the raised blue cell opens **away** from the audience, so from row 1 you cannot shoot into it until the HIVE tips. Blue Turret TeleOp says so on telemetry ("This cell opens AWAY from you").
 
 ## v2 checks on the robot, before trusting the turret
 1. Run **Turret Pod Heading Test**. Push the robot forward: the Y ticks must go up. Push it left: the X ticks must go up. (The Y pod is plugged into the LF motor's encoder port and the X pod into LB's. If that changes, edit `Y_POD` / `X_POD` in `RobotConfig`.) If not, flip `INVERT_Y_POD` / `INVERT_X_POD`.

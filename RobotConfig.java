@@ -31,19 +31,24 @@ public final class RobotConfig {
     /** Y of a tile row's center: 1 = -60 (audience) ... 6 = +60. */
     public static double tileY(int row) { return (row - 3.5) * TILE_IN; }
 
-    // ---------------- Start spot: column F, front touching the blue wall ----------------
+    // ---------------- Start spot: tile D1, back touching the audience wall, facing up the field ----------------
     /**
-     * 2 = tile F2. WARNING: F2 is the Blue LOADING ZONE, and rule G304.E says a robot may not START in it.
-     * For a match, use 3 (tile F3, the next one up). Nothing else has to change.
+     * Column D sits on the blue HIVE's X (D center = 12 in, blue cell = 12.75 in), so the hive is
+     * almost straight ahead of the robot and the turret starts near zero.
      */
-    public static final int START_ROW = 2;
+    public static final char START_COLUMN = 'D';
+    /** 1 = the audience row. D1 is clear of both LOADING ZONES, so G304.E is satisfied. */
+    public static final int START_ROW = 1;
     /** MEASURE: robot center to the front-most part (about 9.5 in from photos). */
     public static final double FRONT_TO_CENTER_IN = 9.5;
+    /** MEASURE: robot center to the back-most part. Sets how far off the wall the start pose sits. */
+    public static final double BACK_TO_CENTER_IN = 9.5;
 
-    public static final double START_X = WALL_IN - FRONT_TO_CENTER_IN;
-    public static final double START_Y = tileY(START_ROW);
-    /** 0 = front faces the blue wall. */
-    public static final double START_HEADING_DEG = 0;
+    public static final double START_X = tileX(START_COLUMN);
+    /** G304.C wants a part touching the perimeter, so the back sits against the audience wall. */
+    public static final double START_Y = -(WALL_IN - BACK_TO_CENTER_IN);
+    /** 90 = front faces away from the audience, straight up the field at the blue HIVE. */
+    public static final double START_HEADING_DEG = 90;
 
     // ---------------- Blue HIVE (manual figures 9-9 and 9-10) ----------------
     /** Half of the 25.5 in between the two HIVE centers. */

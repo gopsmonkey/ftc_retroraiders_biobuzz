@@ -24,7 +24,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
  *   BACK = re-zero the turret (point it straight forward by hand first)
  *
  * Field coordinates, start spot, HIVE, pod and Control Hub positions are all in RobotConfig.
- * START: tile F2, front touching the blue wall (heading 0). F2 is the Blue Loading Zone: read START_ROW before a match.
+ * START: tile D1, back touching the audience wall, facing up the field (heading 90). From column D the
+ * blue HIVE is almost straight ahead, so the turret starts near zero. Change it in RobotConfig.
  */
 @TeleOp(name = "Blue Turret TeleOp", group = "Competition")
 public class BlueTurretTeleOp extends LinearOpMode {
@@ -127,7 +128,8 @@ public class BlueTurretTeleOp extends LinearOpMode {
                 turret.holdForward();
             }
 
-            telemetry.addData("Start tile", "F%d, facing the blue wall", RobotConfig.START_ROW);
+            telemetry.addData("Start tile", "%c%d, heading %.0f deg",
+                    RobotConfig.START_COLUMN, RobotConfig.START_ROW, RobotConfig.START_HEADING_DEG);
             telemetry.addData("Mode", shooting ? "SHOOTING (aiming at hive)" : "DRIVING (turret at zero)");
             telemetry.addData("Upward cell", scoringCellUp ? "SCORING side (+Y)" : "AUDIENCE side (-Y)");
             telemetry.addData("Robot X / Y", "%.1f / %.1f in", fieldX, fieldY);
