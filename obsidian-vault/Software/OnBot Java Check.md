@@ -6,6 +6,9 @@ created: 2026-11-20
 ---
 # OnBot Java check (branch `shooter-fixes-night-before`)
 
+> [!note] For the v2 code
+> This note covers the November 8-file branch. For `v2-turret` (26 files), see [[V2 Code Audit]]. The upload steps below still apply.
+
 Back to [[FTC Home]] · Tasks: [[To-Do]] · Why it matters: [[Sathwik Handoff]] (the team uses OnBot Java only)
 
 **Result: all 8 Java files compile for OnBot Java. No code changes needed.** Re-checked on `391d8ed` (flower servos, trim, rumble, push-hold fix, write caching) against SDK 12.0.0 and 9.2.0: 0 errors.

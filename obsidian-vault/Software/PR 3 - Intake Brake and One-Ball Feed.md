@@ -4,13 +4,16 @@ branch: intake-gate-at-speed
 pr: https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/pull/3
 base: shooter-fixes-night-before @ 391d8ed
 latest: 5609301
-updated: 2026-11-21
+updated: 2026-12-11
 ---
 # PR #3: intake brake and one-ball feed
 
 Back to [[FTC Home]] · Tasks: [[To-Do]] · Tuning: [[Shooter Tuning Guide]] · Earlier code history: [[Shooter Software Implementation Log]]
 
-**This is the code the robot runs now.** Branch `intake-gate-at-speed` is built on Abraar's `391d8ed`, and its PR #3 targets `shooter-fixes-night-before`. As of 2026-11-21 ~00:30, Prajin pasted its files into OnBot Java and the build succeeded.
+> [!note] Changed in v2
+> On `v2-turret` ([[V2 Code Audit]]) the *BioBuzz TeleOp* buttons are different: **LT** = intake backwards, **RB** = collect with no gate, **tap LB** = one short pull-back, **tap B** = shooter reverse + collect. The gate below is unchanged. The branch README has the full list.
+
+**This is the code v1 (the November robot) ran as of 2026-11-21.** Branch `intake-gate-at-speed` is built on Abraar's `391d8ed`, and its PR #3 targets `shooter-fixes-night-before`. As of 2026-11-21 ~00:30, Prajin pasted its files into OnBot Java and the build succeeded.
 
 ## Why it exists (the team's words, 2026-11-20 night)
 1. The rollers pushed every ball up to touch the flywheel before it was at speed. The team asked that the intake not move **until the wheel is at launch velocity**.

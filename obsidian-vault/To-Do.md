@@ -1,6 +1,6 @@
 ---
 tags: [ftc, todo, index]
-updated: 2026-11-21
+updated: 2026-12-11
 ---
 # To-Do
 
@@ -9,12 +9,22 @@ Back to [[FTC Home]]
 The one task list for the team. Each task links to the note with the details; don't copy steps here. Tick the box when done, and add your name if you take a task.
 Owners: **Sathwik** (robot, wiring, `MainTeleOp`), **Abraar** (shooter code branch), **Shresht** (night-before review, AUTO), **Prajin** (research, vault, PR #3 on the robot), **Claude** (only the tasks marked for it).
 
-> [!important] Where things stand (2026-11-21, 01:00)
-> The robot runs **PR #3** (`intake-gate-at-speed`): the intake stays braked until the flywheel is at −1375 ([[PR 3 - Intake Brake and One-Ball Feed]]).
-> The latest build **failed** because OnBot has the new `ShooterController` but the old `ShooterConfig`; fix below.
-> The Control Hub is also missing 3 repo files, including the AUTO ([[OnBot Java Check]], "On the Control Hub").
+> [!important] Where things stand (2026-12-11)
+> **v2 of the robot is built** (turret, odometry, stronger shooter): [[Robot Overview]].
+> Its code was checked and fixed, and is on branch **`v2-turret`**: [[V2 Code Audit]]. It compiles and passes the laptop tests. **It has not run on the robot yet.**
 
-## Right now (blocks the robot)
+## Right now: v2 robot
+- [ ] **Check the shooter motor.** Its label says 312 rpm, which is too slow to launch. ([[V2 Code Audit]], "Hardware problems")
+- [ ] **Plug an encoder cable into the shooter motor.** None is visible in the photos, and speed control needs it.
+- [ ] **Decide which motor shares its encoder port with a pod.** 9 encoders, 8 ports. ([[V2 Code Audit]])
+- [ ] **Load `v2-turret` into OnBot Java**, all 26 files, including the new `RobotConfig`. ([[V2 Code Audit]], "Loading it")
+- [ ] **Do the 6 robot checks, in order**, before trusting the turret. ([[V2 Code Audit]], "Check on the robot")
+- [ ] **Decide the match start tile.** F2 is our LOADING ZONE, so it isn't legal. F3 is. ([[Field Coordinates]])
+- [ ] **One TeleOp that aims and shoots.** Today they are two separate OpModes. (team, or ask Claude)
+- [ ] Open a PR for `v2-turret`, or merge it. ([[Repo and Branches]])
+
+## November list (v1, before the 2026-11-21 event)
+Not checked since. Tick or delete what's done.
 - [ ] **Re-paste `ShooterConfig.java` from commit `bb88475`** (https://raw.githubusercontent.com/gopsmonkey/ftc_retroraiders_biobuzz/bb88475/ShooterConfig.java). It fixes the failed build and slows the feed to 0.3. Cmd+F must find `FEED_TICKS_PER_BALL`, then Build Everything. `ShooterConfig` and `ShooterController` must always come from the same commit. (Prajin)
 - [ ] **Add the 3 missing files to OnBot**, all from `7a10048`: `PreloadShootLeaveAuto.java` (the AUTO), `ShooterMaxVelocityTest.java` and `ShooterLogger.java`. **Replace** the old `ShooterPIDFTuner.java` and `ShooterVelocityTuner.java` with the branch versions; the old ones don't use the gate or `ShooterConfig`. ([[OnBot Java Check]])
 - [ ] **Add 2 lines to OnBot `ShooterConfig`** (fixes the 01:57 build): `FEED_BACKOFF_MS = 120` and `FEED_BACKOFF_POWER = 0.3` ([[PR 3 - Intake Brake and One-Ball Feed]]). Then send Claude your current `ShooterConfig` numbers to commit.
@@ -69,12 +79,12 @@ Not started. Pick one and tell Claude to go.
 ## After the meet
 - [x] **Decided (Abi, 2026-11-20):** OnBot Java for this competition, then switch to Android Studio afterwards.
 - [ ] Switch the team to Android Studio. (after the competition)
-- [ ] Then Pedro Pathing: re-enable the parked agent, note the Control Hub's IMU orientation, re-measure pod offsets. ([[Pedro Pathing Plan]])
+- [ ] Then Pedro Pathing: re-enable the parked agent, spin-test the pod offsets. ([[Pedro Pathing Plan]])
 - [ ] Commit the team's own AUTO to the repo. (team)
-- [ ] Re-measure odometry pod offsets for the new drivetrain, spin-test, and check both invert flags. (Sathwik, [[Sathwik Handoff]])
+- [ ] Spin-test the v2 pod offsets and check both invert flags. (Sathwik, [[V2 Code Audit]], robot checks 1 and 2)
 - [ ] Measure the shooter distance → speed table, using odometry for distance (no camera, so no AprilTags). ([[Top Teams Shooter Reference]])
 - [ ] Measure viper slide presets. ([[Hardware Config Names]])
 - [ ] Fusion chassis CAD in "Admin Project", once the Fusion connector is reachable. ([[Sathwik Handoff]])
 - [ ] Bigger shooter redesigns. ([[Post-Competition Redesigns]])
-- [ ] Turret, only if added later: needs ticks/rev, gear ratio and zero angle. ([[Sathwik Handoff]])
+- [x] Turret: added on v2. The ratio still needs measuring. ([[V2 Code Audit]])
 - [ ] Merge the `team-obsidian-vault` branch into `main`, so the vault is on the default branch. (Prajin)

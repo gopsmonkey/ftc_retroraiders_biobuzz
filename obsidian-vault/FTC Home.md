@@ -1,6 +1,6 @@
 ---
 tags: [ftc, index]
-updated: 2026-11-21
+updated: 2026-12-11
 ---
 # FTC Home: RetroRaiders / BioBuzz
 
@@ -8,7 +8,7 @@ Start here. Everything about the robot, the code and the competition prep links 
 
 **Tasks: [[To-Do]]** (one list, with owners)
 
-**Now (2026-11-21):** the robot runs [[PR 3 - Intake Brake and One-Ball Feed]]. The intake stays braked until the wheel is at −1375. The next build needs `ShooterConfig` re-pasted ([[To-Do]], "Right now").
+**Now (2026-12-11):** v2 of the robot is built, with a turret and odometry ([[Robot Overview]]). Its code is checked, fixed and on branch `v2-turret` ([[V2 Code Audit]]), but has not run on the robot yet. Next steps: [[To-Do]], "Right now".
 
 **Map:** press **Cmd+G** (Ctrl+G) for the graph. Colors: amber = Home/To-Do, green = Game, orange = Shooter, yellow = Robot, teal = Software, grey = everything else.
 
@@ -33,12 +33,14 @@ Start here. Everything about the robot, the code and the competition prep links 
 - [[Top Teams Code Deep Dive]]: per-team code details (file paths, math, constants), plus [[Research Sources]] (FTCScout data, repo links)
 
 ## Robot
-- **[[Robot Overview]]: how the bot is built, CAD, and what it does NOT have (no camera, no own AUTO yet). Read before running code.**
+- **[[Robot Overview]]: how the bot is built, CAD, and what it does NOT have (no camera). Read before running code.**
 - [[Hardware Config Names]]: motor names and directions the code expects
 - [[Shooter Tuning Guide]]: how to measure maxV, set PIDF, and tune P
 
 ## Software
-- [[PR 3 - Intake Brake and One-Ball Feed]]: **what the robot runs now**. Intake brake + one-ball feed: settings, tests, on-robot status
+- **[[V2 Code Audit]]: the newest code** (branch `v2-turret`): bugs fixed, how to load it, checks to do on the robot, hardware problems
+- **[[Field Coordinates]]**: axes, tiles A–F and 1–6, our start spot, where the HIVE is
+- [[PR 3 - Intake Brake and One-Ball Feed]]: the shooter and intake logic v2 is built on. Intake brake + one-ball feed: settings, tests, on-robot status
 - [[OnBot Java Check]]: the branch compiles for OnBot Java; how to upload it, and what can still break the build
 - [[Sathwik Handoff]]: Sathwik's old-chat handoff (OnBot Java only, local-only files, odometry, Expansion Hub issue, solved bugs)
 - [[Repo and Branches]]: where the code lives and which branch to run

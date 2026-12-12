@@ -1,6 +1,6 @@
 ---
 tags: [ftc, software, git]
-updated: 2026-11-21
+updated: 2026-12-11
 ---
 # Repo and branches
 
@@ -12,10 +12,12 @@ Back to [[FTC Home]]
 | --- | --- | --- | --- |
 | `main` | Sathwik's two original tuners | `1af7759` | — |
 | `shooter-fixes-night-before` | All robot code: `ShooterConfig`, `ShooterController`, `ShooterLogger`, `BioBuzzTeleOp`, `PreloadShootLeaveAuto`, `ShooterMaxVelocityTest`, both tuners, README | `391d8ed` | [#1](https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/pull/1), open |
-| `intake-gate-at-speed` | **What the robot runs:** `shooter-fixes-night-before` + intake brake until −1375 + one-ball feed ([[PR 3 - Intake Brake and One-Ball Feed]]) | `7a10048` | [#3](https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/pull/3) → `shooter-fixes-night-before`, open. **Squash and merge.** |
+| **`v2-turret`** | **Newest code, for the v2 robot:** `intake-gate-at-speed` + the team's v2 files (turret, odometry) + the [[V2 Code Audit]] fixes | `920f3e5` | none yet |
+| `intake-gate-at-speed` | What v1 ran as of 2026-11-21: `shooter-fixes-night-before` + intake brake until −1375 + one-ball feed ([[PR 3 - Intake Brake and One-Ball Feed]]) | `5609301` | [#3](https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/pull/3) → `shooter-fixes-night-before`, open. **Squash and merge.** |
 | `team-obsidian-vault` | This vault (`obsidian-vault/`) | see git log | [#2](https://github.com/gopsmonkey/ftc_retroraiders_biobuzz/pull/2), open |
 
 - Merge order: PR #3 into `shooter-fixes-night-before` (squash), then PR #1 and PR #2 into `main`.
+- **`v2-turret` already contains everything in PR #1 and PR #3.** Merging it into `main` instead of those two is simpler. The team decides.
 - The code and vault branches don't touch the same files, so both PRs can merge into `main` with no conflicts. Then everyone works on `main`.
 - Code history: [[Shooter Software Implementation Log]]. Compile check: [[OnBot Java Check]].
 

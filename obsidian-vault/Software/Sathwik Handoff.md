@@ -55,7 +55,7 @@ Superseded, ignore: `DriveAndShooterTeleOp.java`, `ShooterVelocityTest.java`, ea
 
 ## Odometry constants (`MecanumOdometryRobot`)
 - 2000 counts/rev, 32 mm wheel → 0.0019789 in/count.
-- `Y_POD_LEFT_OFFSET_IN = -3.0` (y pod 3 in right of center). `X_POD_FORWARD_OFFSET_IN = -2.75` (x pod 2.75 in behind center).
+- `Y_POD_LEFT_OFFSET_IN = -3.0` (y pod 3 in right of center). `X_POD_FORWARD_OFFSET_IN = -2.75` (x pod 2.75 in behind center). **These are v1 values.** v2: [[Hardware Config Names]].
 - Left and forward are positive. **Re-measure both for the new drivetrain**, then do a spin test: spin in place and adjust until fieldX/fieldY stop drifting.
 - `INVERT_STRAFE_ODOMETRY` had to be flipped on the real robot. `INVERT_DRIVE_ODOMETRY` also exists.
 

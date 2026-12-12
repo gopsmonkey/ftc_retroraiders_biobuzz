@@ -29,16 +29,16 @@ Our shooter code is plain FTC SDK Java, so it works the same under either option
 | Pedro version | 3.x (v3.0.2, Oct 2026). The API changed in 3.0, so old 2.x tutorials are outdated. | Check the Quickstart's Gradle files |
 | Gradle | repo `https://repo.dairy.foundation/releases/`; `com.pedropathing:revhub:<version>`, `com.pedropathing:tuning:1.0.0` ([install](https://pedropathing.com/docs/pathing/installation)) | — |
 | Localizer | **Two-Wheel** (2 dead wheels + IMU) ([docs](https://pedropathing.com/docs/pathing/tuning/localization/two-wheel)) | — |
-| Forward pod | `y_pod`, offset **−3.0 in** (3 in right of center) | **Re-measure on new drivetrain** |
-| Strafe pod | `x_pod`, offset **−2.75 in** (2.75 in behind center); direction probably REVERSE (`INVERT_STRAFE_ODOMETRY` was flipped) | **Re-measure** |
+| Forward pod | `y_pod`, right of center | v2 value in [[Hardware Config Names]]. **Check on the robot** |
+| Strafe pod | `x_pod`, now **ahead** of center (v1 was behind); direction was flipped on v1 | v2 value in [[Hardware Config Names]]. **Check on the robot** |
 | Ticks → inches | 2000 counts/rev, 32 mm wheel → 0.0019789 in/tick (both pods) | Fine-tune with the localization test |
-| IMU | Control Hub built-in, name `imu` | **Orientation unknown**: note logo and USB directions |
+| IMU | Control Hub built-in, name `imu` | Logo RIGHT, USB UP (v2 photos) |
 | Drive motors | `lfMotor` `lbMotor` REVERSE, `rfMotor` `rbMotor` FORWARD, all on the Expansion Hub | Fix the blinking-blue hub first |
 | Tuning | Drivetrain → Localization → Foresight, all via AutoTune at `http://192.168.43.1:10158` ([tuning](https://pedropathing.com/docs/pathing/tuning)) | — |
 
 ## Field coordinates
 - Pedro: origin bottom-left, 144 × 144 in, 0 rad faces +x, CCW positive ([coordinates](https://pedropathing.com/docs/pathing/reference/coordinates)).
-- From FTC coordinates: x = FTC y + 72, y = 72 − FTC x, heading = FTC heading − π/2.
+- From our own coordinates, and from FTC's: [[Field Coordinates]].
 - CELL aim points (from 7759's code, verify on a real field): red (57.5, 55.5) / (57.5, 86), blue (84, 55.5) / (84, 86). See [[Top Teams Code Deep Dive]].
 - No camera, so no AprilTag correction. Start every AUTO from a measured start pose and keep paths short.
 
