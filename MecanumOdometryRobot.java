@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -15,13 +14,9 @@ import java.util.ArrayList;
 
 public class MecanumOdometryRobot {
 
-    private final double ODOM_INCHES_PER_COUNT = 0.0019789;
-
-    private final boolean INVERT_DRIVE_ODOMETRY = false;
-    private final boolean INVERT_STRAFE_ODOMETRY = false;
-
-    private final double Y_POD_LEFT_OFFSET_IN = -3.0;
-    private final double X_POD_FORWARD_OFFSET_IN = -2.75;
+    private static final double ODOM_INCHES_PER_COUNT = RobotConfig.ODOM_INCHES_PER_COUNT;
+    private static final double Y_POD_LEFT_OFFSET_IN = RobotConfig.Y_POD_LEFT_OFFSET_IN;
+    private static final double X_POD_FORWARD_OFFSET_IN = RobotConfig.X_POD_FORWARD_OFFSET_IN;
 
     private static final double DRIVE_GAIN = 0.03;
     private static final double DRIVE_ACCEL = 2.0;
@@ -95,37 +90,33 @@ public class MecanumOdometryRobot {
 
     public void initialize(boolean showTelemetry) {
 
-        lfMotor = setupDriveMotor("lfMotor", DcMotor.Direction.REVERSE);
-        rfMotor = setupDriveMotor("rfMotor", DcMotor.Direction.FORWARD);
-        lbMotor = setupDriveMotor("lbMotor", DcMotor.Direction.REVERSE);
-        rbMotor = setupDriveMotor("rbMotor", DcMotor.Direction.FORWARD);
+        lfMotor = setupDriveMotor(RobotConfig.LF, DcMotor.Direction.REVERSE);
+        rfMotor = setupDriveMotor(RobotConfig.RF, DcMotor.Direction.FORWARD);
+        lbMotor = setupDriveMotor(RobotConfig.LB, DcMotor.Direction.REVERSE);
+        rbMotor = setupDriveMotor(RobotConfig.RB, DcMotor.Direction.FORWARD);
 
         imu = myOpMode.hardwareMap.get(IMU.class, "imu");
 
-        y_pod = myOpMode.hardwareMap.get(DcMotor.class, "y_pod");
-        x_pod = myOpMode.hardwareMap.get(DcMotor.class, "x_pod");
+        y_pod = myOpMode.hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
+        x_pod = myOpMode.hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
 
         List<LynxModule> allHubs = myOpMode.hardwareMap.getAll(LynxModule.class);
         for (LynxModule module : allHubs) {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        RevHubOrientationOnRobot orientationOnRobot =
-                new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.FORWARD);
-        imu.initialize(new IMU.Parameters(orientationOnRobot));
+        imu.initialize(RobotConfig.imuParameters());
 
-        lastFieldDriveTicks = y_pod.getCurrentPosition() * (INVERT_DRIVE_ODOMETRY ? -1 : 1);
-        lastFieldStrafeTicks = x_pod.getCurrentPosition() * (INVERT_STRAFE_ODOMETRY ? -1 : 1);
+        lastFieldDriveTicks = RobotConfig.yPodTicks(y_pod);
+        lastFieldStrafeTicks = RobotConfig.xPodTicks(x_pod);
         lastPoseHeadingDeg = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
 
         resetOdometry();
         this.showTelemetry = showTelemetry;
     }
 
-    private DcMotor setupDriveMotor(String deviceName, DcMotor.Direction direction) {
-        DcMotor motor = myOpMode.hardwareMap.get(DcMotor.class, deviceName);
+    private DcMotor setupDriveMotor(String[] names, DcMotor.Direction direction) {
+        DcMotor motor = RobotConfig.driveMotor(myOpMode.hardwareMap, names);
         motor.setDirection(direction);
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -134,8 +125,8 @@ public class MecanumOdometryRobot {
     }
 
     public boolean readSensors() {
-        rawDriveOdometer = y_pod.getCurrentPosition() * (INVERT_DRIVE_ODOMETRY ? -1 : 1);
-        rawStrafeOdometer = x_pod.getCurrentPosition() * (INVERT_STRAFE_ODOMETRY ? -1 : 1);
+        rawDriveOdometer = RobotConfig.yPodTicks(y_pod);
+        rawStrafeOdometer = RobotConfig.xPodTicks(x_pod);
 
         driveDistance = (rawDriveOdometer - driveOdometerOffset) * ODOM_INCHES_PER_COUNT;
         strafeDistance = (rawStrafeOdometer - strafeOdometerOffset) * ODOM_INCHES_PER_COUNT;
@@ -143,7 +134,7 @@ public class MecanumOdometryRobot {
         YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
         AngularVelocity angularVelocity = imu.getRobotAngularVelocity(AngleUnit.DEGREES);
         rawHeading = orientation.getYaw(AngleUnit.DEGREES);
-        heading = rawHeading - headingOffset;
+        heading = normalizeDeg(rawHeading - headingOffset);
         turnRate = angularVelocity.zRotationRate;
 
         int deltaFieldDriveTicks = rawDriveOdometer - lastFieldDriveTicks;
@@ -161,7 +152,8 @@ public class MecanumOdometryRobot {
         double correctedForwardIn = deltaForwardIn + Y_POD_LEFT_OFFSET_IN * deltaThetaRad;
         double correctedLeftIn = deltaLeftIn - X_POD_FORWARD_OFFSET_IN * deltaThetaRad;
 
-        double headingRad = Math.toRadians(heading);
+        // Halfway through this step's turn, so driving while turning stays accurate.
+        double headingRad = Math.toRadians(heading) - deltaThetaRad / 2;
 
         fieldX += correctedForwardIn * Math.cos(headingRad) - correctedLeftIn * Math.sin(headingRad);
         fieldY += correctedForwardIn * Math.sin(headingRad) + correctedLeftIn * Math.cos(headingRad);
@@ -242,10 +234,11 @@ public class MecanumOdometryRobot {
         fieldX = x;
         fieldY = y;
         headingOffset = rawHeading - headingDeg;
-        heading = headingDeg;
+        heading = normalizeDeg(headingDeg);
+        yawController.reset(headingDeg);   // otherwise the next drive() turns back to the old heading
         lastFieldDriveTicks = rawDriveOdometer;
         lastFieldStrafeTicks = rawStrafeOdometer;
-        lastPoseHeadingDeg = headingDeg;
+        lastPoseHeadingDeg = heading;
     }
 
     public void driveBezier(double startHeadingDeg, double endHeadingDeg,
@@ -328,7 +321,7 @@ public class MecanumOdometryRobot {
             }
             searchStartIndex = targetIndex;
 
-            double desiredHeading = startHeadingDeg + (endHeadingDeg - startHeadingDeg) * progress;
+            double desiredHeading = startHeadingDeg + normalizeDeg(endHeadingDeg - startHeadingDeg) * progress;   // short way round
             double curvature = estimateCurvature(pathPoints, targetIndex);
             driveTowardFieldPoint(target, desiredHeading, power, curvature);
 
@@ -340,6 +333,7 @@ public class MecanumOdometryRobot {
             }
             myOpMode.sleep(10);
         }
+        yawController.reset(endHeadingDeg);   // later drive() / strafe() calls hold the new heading
         stopRobot();
     }
 
@@ -443,6 +437,7 @@ public class MecanumOdometryRobot {
         headingOffset = rawHeading;
         yawController.reset(0);
         heading = 0;
+        lastPoseHeadingDeg = 0;
     }
 
     public double getHeading() { return heading; }

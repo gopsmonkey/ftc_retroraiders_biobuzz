@@ -6,27 +6,23 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp(name = "Turret Aim Test", group = "Diagnostic")
 public class TurretAimTest extends LinearOpMode {
 
-    private static final double START_X = 0;
-    private static final double START_Y = 0;
-    private static final double START_HEADING_DEG = 0;
-
-    private static final double HIVE_X = 72;
-    private static final double HIVE_Y = 0;
-
     @Override
     public void runOpMode() {
         MecanumOdometryRobot robot = new MecanumOdometryRobot(this);
         robot.initialize(false);
         TurretAimer turret = new TurretAimer(hardwareMap);
 
-        telemetry.addLine("Point the turret straight forward BEFORE pressing init.");
-        telemetry.addLine("Left stick drive/strafe, right stick turn. A = aim at hive, B = turret forward.");
-        telemetry.update();
-        waitForStart();
+        while (!isStarted() && !isStopRequested()) {
+            telemetry.addLine("Point the launcher straight forward (over the intake) BEFORE pressing INIT.");
+            telemetry.addLine("Left stick drive/strafe, right stick turn. A = aim at hive, B = turret forward.");
+            telemetry.addData("Turret raw ticks", turret.getRawTicks());
+            telemetry.update();
+            idle();
+        }
         if (isStopRequested()) return;
 
         robot.resetHeading();
-        robot.resetFieldPose(START_X, START_Y, START_HEADING_DEG);
+        robot.resetFieldPose(RobotConfig.START_X, RobotConfig.START_Y, RobotConfig.START_HEADING_DEG);
         boolean aiming = true;
 
         while (opModeIsActive()) {
@@ -41,7 +37,8 @@ public class TurretAimTest extends LinearOpMode {
             if (gamepad1.b) aiming = false;
 
             if (aiming) {
-                turret.aimAt(robot.fieldX, robot.fieldY, robot.getHeading(), HIVE_X, HIVE_Y);
+                turret.aimAt(robot.fieldX, robot.fieldY, robot.getHeading(), RobotConfig.BLUE_HIVE_X,
+                        RobotConfig.blueCellY(RobotConfig.START_WITH_SCORING_CELL_UP));
             } else {
                 turret.holdForward();
             }
@@ -50,6 +47,7 @@ public class TurretAimTest extends LinearOpMode {
             telemetry.addData("Mode", aiming ? "AIMING at hive" : "FORWARD");
             telemetry.addData("Turret target / actual", "%.1f / %.1f deg", turret.getCommandedDeg(), turret.getTurretAngleDeg());
             telemetry.addData("Error", "%.1f deg %s", turret.getErrorDeg(), turret.isAimed(2) ? "(AIMED)" : "");
+            telemetry.addData("Turret raw ticks", turret.getRawTicks());
             if (turret.atLimit()) telemetry.addLine("Hive is behind the turret limit: rotate the robot");
             telemetry.update();
         }

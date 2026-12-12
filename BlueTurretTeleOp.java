@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -13,30 +12,22 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 /**
  * BLUE alliance TeleOp: drivetrain + odometry + turret that only aims when you shoot.
  *
- * Hardware config names: LF, LB, RF, RB (drive), y_pod, x_pod (odometry encoders), turret (turret motor),
- * plus the hub's built-in "imu" (already in the default config).
+ * Hardware config names: lfMotor, lbMotor, rfMotor, rbMotor (or LF, LB, RF, RB), y_pod, x_pod (odometry encoders),
+ * turret (turret motor), plus the hub's built-in "imu" (already in the default config).
  *
  * Controls (gamepad1):
  *   Left stick  = drive + strafe, right stick X = turn
- *   Hold RIGHT TRIGGER = SHOOT: turret swings to face the hive. Release = turret returns to zero (straight forward).
+ *   Hold RIGHT TRIGGER = AIM: turret swings to face the hive (it does not run the shooter or the intake).
+ *   Release = turret returns to zero (straight forward).
  *   B = tell the robot the hive TIPPED: switches the target to the other cell (scoring side <-> audience side)
  *   Y = reset robot position + heading to the start pose (do this when the robot is sitting at its start spot)
  *   BACK = re-zero the turret (point it straight forward by hand first)
  *
- * FIELD COORDINATES (inches, origin = field center): +X = toward the BLUE wall (right, with the audience at the bottom),
- * +Y = toward the SCORING wall (top), heading 0 = facing +X, counterclockwise = positive.
- * RECOMMENDED START: blue wall, tile F3 (just above the Blue Loading Zone, which is F2), robot facing the field (180 deg).
+ * Field coordinates, start spot, HIVE, pod and Control Hub positions are all in RobotConfig.
+ * START: tile F2, front touching the blue wall (heading 0). F2 is the Blue Loading Zone: read START_ROW before a match.
  */
 @TeleOp(name = "Blue Turret TeleOp", group = "Competition")
 public class BlueTurretTeleOp extends LinearOpMode {
-
-    // ---------- hardware names ----------
-    private static final String LF_NAME = "LF";
-    private static final String LB_NAME = "LB";
-    private static final String RF_NAME = "RF";
-    private static final String RB_NAME = "RB";
-    private static final String Y_POD_NAME = "y_pod";
-    private static final String X_POD_NAME = "x_pod";
 
     // ---------- drivetrain (same directions as before) ----------
     private static final DcMotorSimple.Direction LF_DIRECTION = DcMotorSimple.Direction.REVERSE;
@@ -45,37 +36,6 @@ public class BlueTurretTeleOp extends LinearOpMode {
     private static final DcMotorSimple.Direction RB_DIRECTION = DcMotorSimple.Direction.FORWARD;
     private static final double DRIVE_SCALE = 1.0;
 
-    // ---------- odometry pods ----------
-    private static final double ODOM_INCHES_PER_COUNT = 0.0019789;
-    private static final boolean INVERT_Y_POD = false;
-    private static final boolean INVERT_X_POD = false;
-    // From the new CAD, measured from robot center. The CAD has the Control Hub on the RIGHT side plate,
-    // which means the robot's front is the -X end of the CAD.
-    private static final double Y_POD_LEFT_OFFSET_IN = 3.91;     // + = left of center, - = right
-    private static final double X_POD_FORWARD_OFFSET_IN = -3.31; // + = in front of center, - = behind
-
-    // ---------- IMU (Control Hub is on the RIGHT side plate, flat face pointing right) ----------
-    private static final RevHubOrientationOnRobot.LogoFacingDirection IMU_LOGO_FACING =
-            RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
-    // Control Hub USB ports point UP (confirmed by the team).
-    private static final RevHubOrientationOnRobot.UsbFacingDirection IMU_USB_FACING =
-            RevHubOrientationOnRobot.UsbFacingDirection.UP;
-
-    // ---------- field setup (inches, origin = field center, +X = blue wall, +Y = scoring wall) ----------
-    // Start: blue wall, tile F3, robot facing the field (-X = 180 deg). Robot is about 13.4 in front-to-back,
-    // so its center sits about 6.7 in off the wall: 72 - 6.7 = 65.3. Tile F3 center is y = -12.
-    private static final double START_X = 65.3;
-    private static final double START_Y = -12;
-    private static final double START_HEADING_DEG = 180;
-
-    // BLUE hive cell openings (ESTIMATED from the field guide drawing, +/- 3 in. Verify with a tape measure!)
-    // The blue hive sits right of center, with one cell facing each end of the hive (scoring wall / audience wall).
-    private static final double BLUE_HIVE_X = 12;
-    private static final double SCORING_CELL_Y = 22;
-    private static final double AUDIENCE_CELL_Y = -22;
-    // At match start the blue hive's SCORING-side cell is tilted up. Every tip swaps it.
-    private static final boolean START_WITH_SCORING_CELL_UP = true;
-
     private static final double SHOOT_TRIGGER_THRESHOLD = 0.3;
     private static final double AIMED_TOLERANCE_DEG = 2.0;
 
@@ -83,11 +43,11 @@ public class BlueTurretTeleOp extends LinearOpMode {
     private IMU imu;
     private TurretAimer turret;
 
-    private double fieldX = START_X;
-    private double fieldY = START_Y;
+    private double fieldX = RobotConfig.START_X;
+    private double fieldY = RobotConfig.START_Y;
     private double headingOffset = 0;
-    private double heading = START_HEADING_DEG;
-    private double lastHeading = START_HEADING_DEG;
+    private double heading = RobotConfig.START_HEADING_DEG;
+    private double lastHeading = RobotConfig.START_HEADING_DEG;
     private int lastYTicks = 0;
     private int lastXTicks = 0;
 
@@ -97,10 +57,10 @@ public class BlueTurretTeleOp extends LinearOpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        lf = hardwareMap.get(DcMotor.class, LF_NAME);
-        lb = hardwareMap.get(DcMotor.class, LB_NAME);
-        rf = hardwareMap.get(DcMotor.class, RF_NAME);
-        rb = hardwareMap.get(DcMotor.class, RB_NAME);
+        lf = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        lb = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        rf = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        rb = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
         lf.setDirection(LF_DIRECTION);
         lb.setDirection(LB_DIRECTION);
         rf.setDirection(RF_DIRECTION);
@@ -111,19 +71,19 @@ public class BlueTurretTeleOp extends LinearOpMode {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        yPod = hardwareMap.get(DcMotor.class, Y_POD_NAME);
-        xPod = hardwareMap.get(DcMotor.class, X_POD_NAME);
+        yPod = hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
+        xPod = hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
         yPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         xPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         yPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         xPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         imu = hardwareMap.get(IMU.class, "imu");
-        imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(IMU_LOGO_FACING, IMU_USB_FACING)));
+        imu.initialize(RobotConfig.imuParameters());
 
         turret = new TurretAimer(hardwareMap);
 
-        telemetry.addLine("Point the turret straight forward and put the robot on its start spot, then press Start.");
+        telemetry.addLine("Point the launcher straight forward (over the intake) BEFORE INIT. Robot on its start spot, then Start.");
         telemetry.addLine("Hold RIGHT TRIGGER = shoot. B = hive tipped. Release = turret back to zero.");
         telemetry.update();
         waitForStart();
@@ -131,7 +91,7 @@ public class BlueTurretTeleOp extends LinearOpMode {
 
         resetPose();
         boolean lastY = false, lastBack = false, lastB = false;
-        boolean scoringCellUp = START_WITH_SCORING_CELL_UP;
+        boolean scoringCellUp = RobotConfig.START_WITH_SCORING_CELL_UP;
 
         while (opModeIsActive()) {
             updateOdometry();
@@ -162,11 +122,12 @@ public class BlueTurretTeleOp extends LinearOpMode {
             // ----- turret: aims only while shooting, otherwise holds zero -----
             boolean shooting = gamepad1.right_trigger > SHOOT_TRIGGER_THRESHOLD;
             if (shooting) {
-                turret.aimAt(fieldX, fieldY, heading, BLUE_HIVE_X, scoringCellUp ? SCORING_CELL_Y : AUDIENCE_CELL_Y);
+                turret.aimAt(fieldX, fieldY, heading, RobotConfig.BLUE_HIVE_X, RobotConfig.blueCellY(scoringCellUp));
             } else {
                 turret.holdForward();
             }
 
+            telemetry.addData("Start tile", "F%d, facing the blue wall", RobotConfig.START_ROW);
             telemetry.addData("Mode", shooting ? "SHOOTING (aiming at hive)" : "DRIVING (turret at zero)");
             telemetry.addData("Upward cell", scoringCellUp ? "SCORING side (+Y)" : "AUDIENCE side (-Y)");
             telemetry.addData("Robot X / Y", "%.1f / %.1f in", fieldX, fieldY);
@@ -175,6 +136,10 @@ public class BlueTurretTeleOp extends LinearOpMode {
             if (shooting) {
                 telemetry.addData("Aimed?", turret.isAimed(AIMED_TOLERANCE_DEG) ? "YES - OK TO SHOOT" : "turning...");
                 if (turret.atLimit()) telemetry.addLine("Turret at its limit: turn the robot toward the hive");
+                if (!RobotConfig.cellFacesRobot(fieldY, scoringCellUp)) {
+                    telemetry.addLine(scoringCellUp ? "This cell opens AWAY from you: shoot from rows 5-6"
+                            : "This cell opens AWAY from you: shoot from rows 1-2");
+                }
             }
             telemetry.update();
         }
@@ -184,40 +149,31 @@ public class BlueTurretTeleOp extends LinearOpMode {
     }
 
     private void resetPose() {
-        fieldX = START_X;
-        fieldY = START_Y;
-        headingOffset = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES) - START_HEADING_DEG;
-        heading = START_HEADING_DEG;
-        lastHeading = START_HEADING_DEG;
-        lastYTicks = yPodTicks();
-        lastXTicks = xPodTicks();
+        fieldX = RobotConfig.START_X;
+        fieldY = RobotConfig.START_Y;
+        headingOffset = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES) - RobotConfig.START_HEADING_DEG;
+        heading = RobotConfig.START_HEADING_DEG;
+        lastHeading = RobotConfig.START_HEADING_DEG;
+        lastYTicks = RobotConfig.yPodTicks(yPod);
+        lastXTicks = RobotConfig.xPodTicks(xPod);
     }
 
     private void updateOdometry() {
-        heading = normalize(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES) - headingOffset);
-        int yTicks = yPodTicks();
-        int xTicks = xPodTicks();
-        double deltaForwardIn = (yTicks - lastYTicks) * ODOM_INCHES_PER_COUNT;
-        double deltaLeftIn = (xTicks - lastXTicks) * ODOM_INCHES_PER_COUNT;
+        heading = RobotConfig.wrap180(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES) - headingOffset);
+        int yTicks = RobotConfig.yPodTicks(yPod);
+        int xTicks = RobotConfig.xPodTicks(xPod);
+        double deltaForwardIn = (yTicks - lastYTicks) * RobotConfig.ODOM_INCHES_PER_COUNT;
+        double deltaLeftIn = (xTicks - lastXTicks) * RobotConfig.ODOM_INCHES_PER_COUNT;
         lastYTicks = yTicks;
         lastXTicks = xTicks;
 
-        double dTheta = Math.toRadians(normalize(heading - lastHeading));
+        double dTheta = Math.toRadians(RobotConfig.wrap180(heading - lastHeading));
         lastHeading = heading;
-        double forwardIn = deltaForwardIn + Y_POD_LEFT_OFFSET_IN * dTheta;
-        double leftIn = deltaLeftIn - X_POD_FORWARD_OFFSET_IN * dTheta;
+        double forwardIn = deltaForwardIn + RobotConfig.Y_POD_LEFT_OFFSET_IN * dTheta;
+        double leftIn = deltaLeftIn - RobotConfig.X_POD_FORWARD_OFFSET_IN * dTheta;
 
-        double h = Math.toRadians(heading);
+        double h = Math.toRadians(heading) - dTheta / 2;   // halfway through the turn, so driving while turning stays accurate
         fieldX += forwardIn * Math.cos(h) - leftIn * Math.sin(h);
         fieldY += forwardIn * Math.sin(h) + leftIn * Math.cos(h);
-    }
-
-    private int yPodTicks() { return yPod.getCurrentPosition() * (INVERT_Y_POD ? -1 : 1); }
-    private int xPodTicks() { return xPod.getCurrentPosition() * (INVERT_X_POD ? -1 : 1); }
-
-    private static double normalize(double deg) {
-        while (deg > 180) deg -= 360;
-        while (deg <= -180) deg += 360;
-        return deg;
     }
 }

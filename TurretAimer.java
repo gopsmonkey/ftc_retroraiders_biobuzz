@@ -4,6 +4,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+/**
+ * Points the turret. Angles are relative to the robot's front, counterclockwise = positive.
+ * Zero is wherever the turret sits at INIT, so point the launcher straight forward (over the intake) first.
+ */
 public class TurretAimer {
 
     private static final String TURRET_MOTOR_NAME = "turret";
@@ -12,13 +16,17 @@ public class TurretAimer {
     private static final double MOTOR_TICKS_PER_REV = 537.7;
     // Measured on the robot: 11 bumper clicks (11 x 15 = 165 deg commanded) gave about 360 deg of real turret turn.
     // So real ratio = 2.75 (from the product name) x 165 / 360 = 1.26. Fine-tune this number if it is still off.
+    // MEASURE: the turret is geared 2.75:1, so 1.26 can't be right for a 537.7-tick motor. Either the motor is a
+    // different one or "about 360" was off. Press INIT (not Start) on Turret Aim Test, turn the turret exactly one
+    // full turn by hand, read "Turret raw ticks" and divide it by 537.7. INIT again afterwards to reset the zero.
     private static final double TURRET_GEAR_RATIO = 1.26;
     private static final double MOTOR_REVS_PER_TURRET_REV = TURRET_GEAR_RATIO;
 
     private static final double TURRET_DIRECTION = 1;
     private static final double MIN_ANGLE_DEG = -170;
     private static final double MAX_ANGLE_DEG = 170;
-    private static final double LAUNCHER_OFFSET_DEG = 0;
+    /** Where the launcher points when the turret is at zero: 0 = straight forward, 180 = straight back. */
+    private static final double LAUNCHER_AT_ZERO_DEG = 0;
     private static final double TURRET_POWER = 0.8;
     private static final double TOLERANCE_TICKS = 6;
 
@@ -40,15 +48,11 @@ public class TurretAimer {
     }
 
     public void aimAt(double robotX, double robotY, double robotHeadingDeg, double goalX, double goalY) {
-        double bearing = Math.toDegrees(Math.atan2(goalY - robotY, goalX - robotX));
-        targetDeg = wrap180(bearing - robotHeadingDeg + LAUNCHER_OFFSET_DEG);
-        commandedDeg = fitToLimits(targetDeg);
-        motor.setTargetPosition((int) Math.round(TURRET_DIRECTION * commandedDeg * ticksPerDeg));
-        motor.setPower(TURRET_POWER);
+        aimAtBearing(Math.toDegrees(Math.atan2(goalY - robotY, goalX - robotX)), robotHeadingDeg);
     }
 
     public void aimAtBearing(double fieldBearingDeg, double robotHeadingDeg) {
-        targetDeg = wrap180(fieldBearingDeg - robotHeadingDeg + LAUNCHER_OFFSET_DEG);
+        targetDeg = RobotConfig.wrap180(fieldBearingDeg - robotHeadingDeg - LAUNCHER_AT_ZERO_DEG);
         commandedDeg = fitToLimits(targetDeg);
         motor.setTargetPosition((int) Math.round(TURRET_DIRECTION * commandedDeg * ticksPerDeg));
         motor.setPower(TURRET_POWER);
@@ -79,17 +83,13 @@ public class TurretAimer {
         return TURRET_DIRECTION * motor.getCurrentPosition() / ticksPerDeg;
     }
 
+    public int getRawTicks() { return motor.getCurrentPosition(); }
     public double getTargetDeg() { return targetDeg; }
     public double getCommandedDeg() { return commandedDeg; }
     public double getErrorDeg() { return commandedDeg - getTurretAngleDeg(); }
-    public boolean isAimed(double toleranceDeg) { return Math.abs(getErrorDeg()) <= toleranceDeg; }
+    /** False at the turret's limit: it got as far as it can, but it isn't pointing at the target. */
+    public boolean isAimed(double toleranceDeg) { return !atLimit() && Math.abs(getErrorDeg()) <= toleranceDeg; }
     public boolean atLimit() { return Math.abs(commandedDeg - targetDeg) > 0.5; }
-
-    private static double wrap180(double deg) {
-        while (deg > 180) deg -= 360;
-        while (deg <= -180) deg += 360;
-        return deg;
-    }
 
     private static double fitToLimits(double deg) {
         if (deg >= MIN_ANGLE_DEG && deg <= MAX_ANGLE_DEG) return deg;

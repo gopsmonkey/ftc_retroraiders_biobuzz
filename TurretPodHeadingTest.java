@@ -8,17 +8,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 @TeleOp(name = "Turret Pod Heading Test", group = "Diagnostic")
 public class TurretPodHeadingTest extends LinearOpMode {
 
-    private static final String Y_POD_NAME = "y_pod";
-    private static final String X_POD_NAME = "x_pod";
-
-    private static final double ODOM_INCHES_PER_COUNT = 0.0019789;
-    private static final boolean INVERT_Y_POD = false;
-    private static final boolean INVERT_X_POD = false;
-    // Offsets from the new CAD (Biobuzz_New_Chassis), measured from robot center. Front = the -X end of the CAD (Control Hub is on the RIGHT side).
-    // Y_POD_LEFT_OFFSET_IN: sideways distance of the forward-measuring pod. + = left of center, - = right of center.
-    // X_POD_FORWARD_OFFSET_IN: forward distance of the sideways-measuring pod. + = in front of center, - = behind.
-    private static final double Y_POD_LEFT_OFFSET_IN = 3.91;
-    private static final double X_POD_FORWARD_OFFSET_IN = -3.31;
+    private static final double ODOM_INCHES_PER_COUNT = RobotConfig.ODOM_INCHES_PER_COUNT;
+    private static final double Y_POD_LEFT_OFFSET_IN = RobotConfig.Y_POD_LEFT_OFFSET_IN;
+    private static final double X_POD_FORWARD_OFFSET_IN = RobotConfig.X_POD_FORWARD_OFFSET_IN;
 
     private static final int HEADING_SOURCE = 0;
     private static final double HEADING_SCALE = 1.0;
@@ -32,8 +24,8 @@ public class TurretPodHeadingTest extends LinearOpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        DcMotor yPod = hardwareMap.get(DcMotor.class, Y_POD_NAME);
-        DcMotor xPod = hardwareMap.get(DcMotor.class, X_POD_NAME);
+        DcMotor yPod = hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
+        DcMotor xPod = hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
         yPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         xPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         yPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -50,7 +42,7 @@ public class TurretPodHeadingTest extends LinearOpMode {
         double calSuggest = Double.NaN;
         boolean calibrating = false;
 
-        telemetry.addLine("Point the turret straight forward BEFORE pressing INIT.");
+        telemetry.addLine("Point the launcher straight forward (over the intake) BEFORE pressing INIT.");
         telemetry.addLine("No drivetrain code. Heading comes ONLY from the two odometry pods. Turn the robot by hand.");
         telemetry.addLine("A = lock turret on the way the robot faces now (zero heading)");
         telemetry.addLine("X = tracking on/off, bumpers = bearing +/-15, B = scale calibration");
@@ -58,13 +50,13 @@ public class TurretPodHeadingTest extends LinearOpMode {
         waitForStart();
         if (isStopRequested()) return;
 
-        yZero = rawY(yPod);
-        xZero = rawX(xPod);
+        yZero = RobotConfig.yPodTicks(yPod);
+        xZero = RobotConfig.xPodTicks(xPod);
 
         while (opModeIsActive()) {
 
-            double yIn = (rawY(yPod) - yZero) * ODOM_INCHES_PER_COUNT;
-            double xIn = (rawX(xPod) - xZero) * ODOM_INCHES_PER_COUNT;
+            double yIn = (RobotConfig.yPodTicks(yPod) - yZero) * ODOM_INCHES_PER_COUNT;
+            double xIn = (RobotConfig.xPodTicks(xPod) - xZero) * ODOM_INCHES_PER_COUNT;
             double headingFromY = Math.toDegrees(-yIn / Y_POD_LEFT_OFFSET_IN) * HEADING_SCALE;
             double headingFromX = Math.toDegrees(xIn / X_POD_FORWARD_OFFSET_IN) * HEADING_SCALE;
             double heading;
@@ -74,8 +66,8 @@ public class TurretPodHeadingTest extends LinearOpMode {
             double disagree = Math.abs(headingFromY - headingFromX);
 
             if (gamepad1.a && !lastA) {
-                yZero = rawY(yPod);
-                xZero = rawX(xPod);
+                yZero = RobotConfig.yPodTicks(yPod);
+                xZero = RobotConfig.xPodTicks(xPod);
                 targetBearing = 0;
                 heading = 0;
                 headingFromY = 0;
@@ -94,12 +86,12 @@ public class TurretPodHeadingTest extends LinearOpMode {
 
             if (gamepad1.b && !lastB) {
                 if (!calibrating) {
-                    calYStart = rawY(yPod);
-                    calXStart = rawX(xPod);
+                    calYStart = RobotConfig.yPodTicks(yPod);
+                    calXStart = RobotConfig.xPodTicks(xPod);
                     calibrating = true;
                 } else {
-                    double yDeg = Math.toDegrees(-((rawY(yPod) - calYStart) * ODOM_INCHES_PER_COUNT) / Y_POD_LEFT_OFFSET_IN);
-                    double xDeg = Math.toDegrees(((rawX(xPod) - calXStart) * ODOM_INCHES_PER_COUNT) / X_POD_FORWARD_OFFSET_IN);
+                    double yDeg = Math.toDegrees(-((RobotConfig.yPodTicks(yPod) - calYStart) * ODOM_INCHES_PER_COUNT) / Y_POD_LEFT_OFFSET_IN);
+                    double xDeg = Math.toDegrees(((RobotConfig.xPodTicks(xPod) - calXStart) * ODOM_INCHES_PER_COUNT) / X_POD_FORWARD_OFFSET_IN);
                     double avg = (yDeg + xDeg) / 2.0;
                     calSuggest = avg != 0 ? 360.0 / Math.abs(avg) : Double.NaN;
                     calibrating = false;
@@ -113,10 +105,10 @@ public class TurretPodHeadingTest extends LinearOpMode {
                 turret.holdForward();
             }
 
-            telemetry.addData("Heading (pods)", "%.1f deg", wrap180(heading));
+            telemetry.addData("Heading (pods)", "%.1f deg", RobotConfig.wrap180(heading));
             telemetry.addData("  from Y pod / X pod", "%.1f / %.1f deg", headingFromY, headingFromX);
             telemetry.addData("  pods agree?", disagree <= DISAGREE_WARN_DEG ? "yes (diff %.1f)" : "NO, diff %.1f (robot is sliding, or a pod sign/offset is wrong)", disagree);
-            telemetry.addData("Raw ticks Y / X", "%d / %d", rawY(yPod) - yZero, rawX(xPod) - xZero);
+            telemetry.addData("Raw ticks Y / X", "%d / %d", RobotConfig.yPodTicks(yPod) - yZero, RobotConfig.xPodTicks(xPod) - xZero);
             telemetry.addData("Turret mode", tracking ? "TRACKING bearing %.0f deg" : "FORWARD", targetBearing);
             telemetry.addData("Turret target / actual", "%.1f / %.1f deg", turret.getCommandedDeg(), turret.getTurretAngleDeg());
             telemetry.addData("Turret error", "%.1f deg %s", turret.getErrorDeg(), turret.isAimed(2) ? "(AIMED)" : "");
@@ -130,19 +122,5 @@ public class TurretPodHeadingTest extends LinearOpMode {
         }
 
         turret.stop();
-    }
-
-    private static int rawY(DcMotor pod) {
-        return pod.getCurrentPosition() * (INVERT_Y_POD ? -1 : 1);
-    }
-
-    private static int rawX(DcMotor pod) {
-        return pod.getCurrentPosition() * (INVERT_X_POD ? -1 : 1);
-    }
-
-    private static double wrap180(double deg) {
-        while (deg > 180) deg -= 360;
-        while (deg <= -180) deg += 360;
-        return deg;
     }
 }

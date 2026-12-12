@@ -3,9 +3,8 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.IMU;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import java.util.ArrayList;
 
 /**
@@ -20,27 +19,17 @@ import java.util.ArrayList;
  *   3. Pure pursuit  -> every loop, pick a "lookahead" target point on the path ahead
  *                       of the robot and drive toward it, correcting heading via PID
  *
- * HARDWARE ASSUMPTIONS (edit CONFIG section below to match your robot):
- *   - Mecanum drivetrain: motors named "fl", "fr", "bl", "br"
- *   - 2 dead-wheel odometry pods:
- *        "forwardPod"  -> parallel to robot's forward direction (measures forward/back)
- *        "strafePod"   -> perpendicular to forward direction (measures left/right)
- *     (If you only have 1 forward pod, you can wire "strafePod" to any spare encoder
- *      port; strafe tracking will just be less useful, but forward tracking still works.)
- *   - Control/Expansion Hub built-in IMU used for heading (no odometry math needed
- *     for heading -> more accurate than pure dead-wheel heading tracking anyway)
+ * Motor names, pod names and positions, and the Control Hub orientation come from RobotConfig.
+ * MecanumOdometryRobot.driveBezier() does the same job and is the version the other OpModes use.
  *
- * TUNING: you MUST measure/tune TICKS_PER_INCH_FORWARD, TICKS_PER_INCH_STRAFE,
- * and the PID constants for your own robot. Suggested tuning method in comments below.
+ * The path is relative to where the robot starts: x = forward, y = left. It needs 4 x 6 ft of open floor,
+ * so don't run it from the match start (front against the blue wall).
  * =====================================================================================
  */
 @Autonomous(name = "Pure Pursuit Auto (No Gradle)")
 public class PurePursuitAuto extends LinearOpMode {
 
     // ============================== CONFIG - EDIT THIS ==================================
-    static double TICKS_PER_INCH_FORWARD = 1892.4; // dead wheel ticks per inch (forward pod)
-    static double TICKS_PER_INCH_STRAFE  = 1892.4; // dead wheel ticks per inch (strafe pod)
-
     static double LOOKAHEAD_DISTANCE = 8.0;   // inches - how far ahead pure pursuit looks
     static double POSITION_TOLERANCE = 1.0;   // inches - how close counts as "arrived"
     static double HEADING_TOLERANCE  = Math.toRadians(2); // radians
@@ -55,14 +44,15 @@ public class PurePursuitAuto extends LinearOpMode {
     static double HEADING_KD = 0.05;
     // ======================================================================================
 
-    private DcMotorEx fl, fr, bl, br;
-    private DcMotorEx forwardPod, strafePod;
+    private DcMotor fl, fr, bl, br;
+    private DcMotor forwardPod, strafePod;
     private IMU imu;
 
     // Robot pose - updated every loop by odometry
     private double x = 0, y = 0, heading = 0; // inches, inches, radians
 
     private int lastForwardTicks = 0, lastStrafeTicks = 0;
+    private int lookaheadIndex = 0; // only moves forward along the path, so the robot can't be sent back to the start
 
     private double headingErrorSum = 0, lastHeadingError = 0;
 
@@ -70,28 +60,27 @@ public class PurePursuitAuto extends LinearOpMode {
     public void runOpMode() {
 
         // ---- Hardware map ----
-        fl = hardwareMap.get(DcMotorEx.class, "fl");
-        fr = hardwareMap.get(DcMotorEx.class, "fr");
-        bl = hardwareMap.get(DcMotorEx.class, "bl");
-        br = hardwareMap.get(DcMotorEx.class, "br");
+        fl = RobotConfig.driveMotor(hardwareMap, RobotConfig.LF);
+        fr = RobotConfig.driveMotor(hardwareMap, RobotConfig.RF);
+        bl = RobotConfig.driveMotor(hardwareMap, RobotConfig.LB);
+        br = RobotConfig.driveMotor(hardwareMap, RobotConfig.RB);
 
-        fr.setDirection(DcMotorEx.Direction.REVERSE);
-        br.setDirection(DcMotorEx.Direction.REVERSE);
+        // Left side reversed, same as every other OpMode.
+        fl.setDirection(DcMotor.Direction.REVERSE);
+        bl.setDirection(DcMotor.Direction.REVERSE);
+        fr.setDirection(DcMotor.Direction.FORWARD);
+        br.setDirection(DcMotor.Direction.FORWARD);
 
         // Odometry pods - wired to spare motor ports, set to run without encoder power
-        forwardPod = hardwareMap.get(DcMotorEx.class, "forwardPod");
-        strafePod  = hardwareMap.get(DcMotorEx.class, "strafePod");
+        forwardPod = hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
+        strafePod  = hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
         forwardPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         strafePod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         forwardPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         strafePod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         imu = hardwareMap.get(IMU.class, "imu");
-        imu.initialize(new IMU.Parameters(
-                new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)
-        ));
+        imu.initialize(RobotConfig.imuParameters());
         imu.resetYaw();
 
         // ---- Build a path using Bezier curves ----
@@ -106,8 +95,9 @@ public class PurePursuitAuto extends LinearOpMode {
         if (isStopRequested()) return;
 
         // Reset odometry baseline right at start
-        lastForwardTicks = forwardPod.getCurrentPosition();
-        lastStrafeTicks = strafePod.getCurrentPosition();
+        lastForwardTicks = RobotConfig.yPodTicks(forwardPod);
+        lastStrafeTicks = RobotConfig.xPodTicks(strafePod);
+        heading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
         // ---- Follow the path ----
         followPath(pathPoints, Math.toRadians(0)); // final desired heading = 0 degrees
@@ -123,8 +113,8 @@ public class PurePursuitAuto extends LinearOpMode {
     // ODOMETRY - call every loop to keep x, y, heading current
     // =====================================================================================
     private void updateOdometry() {
-        int currentForwardTicks = forwardPod.getCurrentPosition();
-        int currentStrafeTicks = strafePod.getCurrentPosition();
+        int currentForwardTicks = RobotConfig.yPodTicks(forwardPod);
+        int currentStrafeTicks = RobotConfig.xPodTicks(strafePod);
 
         int deltaForwardTicks = currentForwardTicks - lastForwardTicks;
         int deltaStrafeTicks = currentStrafeTicks - lastStrafeTicks;
@@ -132,15 +122,21 @@ public class PurePursuitAuto extends LinearOpMode {
         lastForwardTicks = currentForwardTicks;
         lastStrafeTicks = currentStrafeTicks;
 
-        double deltaForward = deltaForwardTicks / TICKS_PER_INCH_FORWARD;
-        double deltaStrafe = deltaStrafeTicks / TICKS_PER_INCH_STRAFE;
-
         // Heading straight from IMU (more reliable than integrating dead wheels)
-        heading = imu.getRobotYawPitchRollAngles().getYaw(com.qualcomm.robotcore.hardware.AngleUnit.RADIANS);
+        double newHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+        double dTheta = normalizeAngle(newHeading - heading);
+        heading = newHeading;
 
-        // Rotate the local (forward, strafe) movement into field-centric (x, y)
-        double dx = deltaForward * Math.cos(heading) - deltaStrafe * Math.sin(heading);
-        double dy = deltaForward * Math.sin(heading) + deltaStrafe * Math.cos(heading);
+        // Pods aren't at the robot's center, so turning alone also rolls them. Take that part out.
+        double deltaForward = deltaForwardTicks * RobotConfig.ODOM_INCHES_PER_COUNT
+                + RobotConfig.Y_POD_LEFT_OFFSET_IN * dTheta;
+        double deltaStrafe = deltaStrafeTicks * RobotConfig.ODOM_INCHES_PER_COUNT
+                - RobotConfig.X_POD_FORWARD_OFFSET_IN * dTheta;
+
+        // Rotate the local (forward, left) movement into field-centric (x, y), halfway through the turn
+        double h = heading - dTheta / 2;
+        double dx = deltaForward * Math.cos(h) - deltaStrafe * Math.sin(h);
+        double dy = deltaForward * Math.sin(h) + deltaStrafe * Math.cos(h);
 
         x += dx;
         y += dy;
@@ -180,6 +176,7 @@ public class PurePursuitAuto extends LinearOpMode {
         double[] finalPoint = pathPoints.get(pathPoints.size() - 1);
         headingErrorSum = 0;
         lastHeadingError = 0;
+        lookaheadIndex = 0;
 
         while (opModeIsActive()) {
             updateOdometry();
@@ -202,7 +199,7 @@ public class PurePursuitAuto extends LinearOpMode {
                 target = finalPoint;
             }
 
-            driveToward(target, distToEnd < LOOKAHEAD_DISTANCE ? finalHeading : heading);
+            driveToward(target, finalHeading);
 
             telemetry.addData("x", x);
             telemetry.addData("y", y);
@@ -214,19 +211,16 @@ public class PurePursuitAuto extends LinearOpMode {
     }
 
     // Finds the point on the path that is LOOKAHEAD_DISTANCE ahead of the robot.
-    // Simple version: scans points in order and returns the first one at/after that
+    // Scans forward from the last target and returns the first point at/after that
     // distance from the robot's current position. (Good enough for point-dense paths;
     // for very sparse waypoints, increase numPoints in generateBezier/generateLine.)
     private double[] findLookaheadPoint(ArrayList<double[]> pathPoints) {
-        double[] best = pathPoints.get(pathPoints.size() - 1); // default: end of path
-        for (double[] pt : pathPoints) {
-            double dist = Math.hypot(pt[0] - x, pt[1] - y);
-            if (dist >= LOOKAHEAD_DISTANCE) {
-                best = pt;
-                break;
-            }
+        while (lookaheadIndex < pathPoints.size() - 1) {
+            double[] pt = pathPoints.get(lookaheadIndex);
+            if (Math.hypot(pt[0] - x, pt[1] - y) >= LOOKAHEAD_DISTANCE) break;
+            lookaheadIndex++;
         }
-        return best;
+        return pathPoints.get(lookaheadIndex);
     }
 
     // Drives the robot toward a target field point, correcting heading toward desiredHeading
@@ -237,8 +231,6 @@ public class PurePursuitAuto extends LinearOpMode {
         // Rotate field-centric error into robot-centric (forward, strafe) frame
         double robotForward = errX * Math.cos(-heading) - errY * Math.sin(-heading);
         double robotStrafe  = errX * Math.sin(-heading) + errY * Math.cos(-heading);
-        // NOTE: depending on how your forward pod / heading axes line up, you may need to
-        // swap robotForward/robotStrafe or flip a sign. Test on blocks and adjust.
 
         double forwardPower = clamp(robotForward * DRIVE_KP, -DRIVE_MAX_POWER, DRIVE_MAX_POWER);
         double strafePower  = clamp(robotStrafe * DRIVE_KP, -DRIVE_MAX_POWER, DRIVE_MAX_POWER);
@@ -252,11 +244,11 @@ public class PurePursuitAuto extends LinearOpMode {
                 HEADING_KP * headingError + HEADING_KI * headingErrorSum + HEADING_KD * headingDeriv,
                 -1, 1);
 
-        // Standard mecanum power mixing
-        double flPower = forwardPower + strafePower + turnPower;
-        double frPower = forwardPower - strafePower - turnPower;
-        double blPower = forwardPower - strafePower + turnPower;
-        double brPower = forwardPower + strafePower - turnPower;
+        // Mecanum mixing with strafe + = left and turn + = counterclockwise, same as MecanumOdometryRobot.moveRobot()
+        double flPower = forwardPower - strafePower - turnPower;
+        double frPower = forwardPower + strafePower + turnPower;
+        double blPower = forwardPower + strafePower - turnPower;
+        double brPower = forwardPower - strafePower + turnPower;
 
         double max = Math.max(1.0, Math.max(Math.abs(flPower),
                 Math.max(Math.abs(frPower), Math.max(Math.abs(blPower), Math.abs(brPower)))));
@@ -289,14 +281,14 @@ public class PurePursuitAuto extends LinearOpMode {
  * =====================================================================================
  * TUNING GUIDE
  * =====================================================================================
- * 1. TICKS_PER_INCH_FORWARD / STRAFE:
- *    - Push the robot exactly 48 inches forward by hand, read forwardPod encoder ticks,
- *      divide ticks by 48. Repeat sideways for strafePod.
+ * 1. RobotConfig.ODOM_INCHES_PER_COUNT:
+ *    - Push the robot exactly 48 inches forward by hand, read y_pod ticks, and divide 48 by
+ *      the ticks. Repeat sideways for x_pod.
  *
  * 2. Sign/axis check:
  *    - Run a simple test OpMode that just prints x, y, heading while you manually push
  *      the robot forward, then sideways, then rotate it. Confirm x/y move the direction
- *      you expect. If backwards, flip the sign in updateOdometry() or swap pod wiring.
+ *      you expect. If backwards, flip INVERT_Y_POD / INVERT_X_POD in RobotConfig.
  *
  * 3. DRIVE_KP:
  *    - Start low (0.02-0.04). Too high = overshoot/oscillation approaching the target.
