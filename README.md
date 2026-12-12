@@ -5,13 +5,38 @@ The team uses **OnBot Java** (no Android Studio). Upload every `.java` file with
 | File | What it is |
 | --- | --- |
 | `ShooterConfig.java` | **Every tuned number.** PIDF, maxV, presets, gate tolerance, intake feed. Edit this, nothing else. |
+| `RobotConfig.java` | **Where things are:** field axes, start tile, HIVE, odometry pods, Control Hub direction, drive motor names. Most files need it. |
 | `ShooterController.java` | Shared shooter + intake logic: PIDF in init, 80% cap, at-speed gate, feed control, battery-scaled F. |
 | `BioBuzzTeleOp.java` | Match TeleOp ("Match" group): drive, presets, gated feed, flower servos, live trim, rumble. |
 | `ShooterMaxVelocityTest.java` | Step 1: measures maxV and intake ticks/s, prints starting PIDF. |
 | `ShooterPIDFTuner.java` | Step 2: live PIDF tuning under ball load, gated feed, CSV logging (B). |
 | `ShooterVelocityTuner.java` | Drive + shooter velocity + intake power sweep, now gated with precision drive. |
 | `PreloadShootLeaveAuto.java` | Simple AUTO: shoot the 4 preloads, then LEAVE. Tune the `TUNE` numbers first. |
+| `PulseFeedAuto.java` | AUTO: spin up, then feed in short pulses. Needs the intake encoder. |
 | `ShooterLogger.java` | CSV logs to `/sdcard/FIRST/shooter_logs/` (`adb pull /sdcard/FIRST/shooter_logs`). |
+| `TurretAimer.java` | Turns the turret to face a field position. Shared by every turret OpMode. |
+| `BlueTurretTeleOp.java` | Drive + turret aiming for the blue alliance. Aims only: it does not run the shooter or the intake. |
+| `TurretTeleOp.java` | Simpler version: always aims at the blue cell that starts up, with no button to switch cells. |
+| `TurretAimTest.java`, `TurretPodHeadingTest.java` | Turret and odometry checks. Run these before trusting the aiming. |
+| `MecanumOdometryRobot.java` | Odometry driving library: `drive`, `strafe`, `turnTo`, `followPath`, `driveBezier`. |
+| `ExampleAuto.java`, `PurePursuitAuto.java` | Path-following examples. They need open floor, so don't start them from the match spot. |
+| `MainTeleOp.java`, `DriverTeleOp.java`, `DriveAndShooterTeleOp.java` | Older TeleOps. Use BioBuzz TeleOp for matches. |
+| `DrivetrainModuleTest.java`, `RightModuleTest.java`, `ShooterVelocityTest.java` | Single-part tests. |
+| `PollenAutoNav.java`, `ColorSamplerOpMode.java` | Camera OpModes. No camera was visible on the v2 robot. |
+
+## Field coordinates (`RobotConfig`)
+Inches from the field center. +X points at the **blue wall** (tiles A to F), +Y points **away from the audience** (rows 1 to 6). Heading 0 faces the blue wall and counterclockwise is positive. Tile centers are at -60, -36, -12, 12, 36, 60.
+
+- The code starts at **F2**: `(61, -36)`, heading 0, front touching the blue wall.
+- **F2 is the Blue LOADING ZONE, and rule G304.E says a robot may not start in it.** For a match, set `START_ROW = 3` (tile F3).
+- The HIVE cells open outward. From F2 at match start, the raised blue cell opens **away** from the robot.
+
+## v2 checks on the robot, before trusting the turret
+1. Run **Turret Pod Heading Test**. Push the robot forward: `y_pod` must go up. Push it left: `x_pod` must go up. If not, flip `INVERT_Y_POD` / `INVERT_X_POD`.
+2. Still in that test, press X (turret tracking off), then turn the robot exactly one full turn counterclockwise by hand. The `from Y pod / X pod` line should read about +360 for both. If one reads about -360, that pod's offset has the wrong sign in `RobotConfig`.
+3. With the turret at zero, check that the launcher points out of the robot's front (the intake side). If it points out the back, set `LAUNCHER_AT_ZERO_DEG = 180` in `TurretAimer`.
+4. Run **Turret Aim Test** and turn the turret by hand during INIT. Use the raw ticks for one turn to set `TURRET_GEAR_RATIO`.
+5. Measure from the robot's center to its front-most part and set `FRONT_TO_CENTER_IN`.
 
 ## Tuning order (after the mechanical fixes)
 1. Fresh battery. Run **Shooter MaxV Test**, hold A. Copy `MAX_VELOCITY`, `SHOOTER_F/P/I` into `ShooterConfig`. Hold B to check the intake encoder.
@@ -25,13 +50,14 @@ PIDF set in a tuner is lost on power cycle. Only `ShooterConfig` sticks.
 | Input | Action |
 | --- | --- |
 | gamepad1 left stick / right stick | Drive + strafe / turn |
-| hold LT | Run the intake at collect power, ignoring the flywheel (no at-speed gate) |
+| hold LT | Run the intake backwards |
+| hold RB | Collect: intake forward, ignoring the flywheel (no at-speed gate) |
 | A / X | Spin up at preset / stop shooter |
 | d-pad left / up / right | CLOSE / MID / FAR preset |
 | hold RT | Intake runs only while the flywheel is at speed; otherwise `intakeMotor` is braked (press A first). `FEED_ONLY_AT_SPEED = false` in `ShooterConfig` restores collecting with the shooter off. |
 | hold RB + RT | Feed even if not at speed (override) |
-| hold LB | Reverse intake (unjam) |
-| tap B | Shooter reverse at 900 ticks/s on/off (A or X also ends it) |
+| tap LB | Pull the intake back a little, once (clears pollen off the flywheel) |
+| tap B | On/off: shooter reverse at 900 ticks/s and intake collect (A or X also ends it) |
 | Y | Flower intake down / up (if `flowerServo1/2` are in the config) |
 | gamepad2 d-pad up / down, X | Speed trim ±25 on every preset / reset trim |
 | Rumble | 1 blip = shooter at speed; long buzz = intake looks full (needs `INTAKE_FULL_CURRENT_AMPS`) |
