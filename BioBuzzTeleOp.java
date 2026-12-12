@@ -16,11 +16,13 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  *
  * gamepad1:
  *   left stick = drive + strafe, right stick = turn
- *   hold LT = run the intake at collect power, ignoring the flywheel (no at-speed gate)
  *   A = spin up at the selected preset, X = stop shooter
  *   dpad left / up / right = CLOSE / MID / FAR preset (also changes speed live if spinning)
  *   hold RT = intake feeds only while the flywheel is at speed; otherwise intakeMotor is braked (press A first)
- *   hold LB = reverse intake (unjam), tap B = shooter reverse at 900 on/off (A or X also ends it)
+ *   hold LT = run the intake backwards (reverse)
+ *   hold RB = run the intake (collect at INTAKE_FEED_VELOCITY, no gate)
+ *   tap LB = pull the intake back a little with the encoder (clears pollen off the launcher), nothing else
+ *   tap B = toggle ON/OFF: shooter reverse at 900 AND intake collect (A or X also ends it)
  *   hold RB + RT = feed even if the flywheel is not at speed (override if "At speed" never turns YES)
  *   Y = flower intake down / up (toggle; only if flowerServo1/2 are in the config)
  *   Rumble: one blip when the shooter reaches speed, a long buzz when the intake looks full (4 balls)
@@ -161,7 +163,9 @@ public class BioBuzzTeleOp extends LinearOpMode {
             } else if (gamepad1.right_trigger > 0.5) {
                 shooter.setIntakeRequest(ShooterController.IntakeRequest.IN);
             } else if (gamepad1.left_trigger > 0.5) {
-                shooter.setIntakeRequest(ShooterController.IntakeRequest.COLLECT);   // LT: no gate
+                shooter.setIntakeRequest(ShooterController.IntakeRequest.REVERSE);   // LT (hold): intake backwards
+            } else if (gamepad1.right_bumper || reversing) {
+                shooter.setIntakeRequest(ShooterController.IntakeRequest.COLLECT);   // RB (hold) or B toggle: collect, no gate
             } else {
                 shooter.setIntakeRequest(ShooterController.IntakeRequest.OFF);
             }

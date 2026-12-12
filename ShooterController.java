@@ -34,7 +34,9 @@ public class ShooterController {
         /** Reverse at collect power (clearing jams). Never gated. */
         OUT,
         /** Forward at collect power, ignoring the flywheel speed entirely (driver's LT). Never gated. */
-        COLLECT
+        COLLECT,
+        /** Run the intake backwards while held (driver's LT). Never gated. */
+        REVERSE
     }
 
     private final DcMotorEx shooter;
@@ -65,6 +67,19 @@ public class ShooterController {
     private double lastIntakeVelocity = Double.NaN;
     /** Re-send everything this often anyway, in case a hub reset (the Expansion Hub has been dropping out). */
     private static final double WRITE_REFRESH_MS = 500;
+    /** LB pull-back: intake motor ticks per output rev. 28 = 6000 rpm motor. Set to YOUR intake motor's CPR (1:1 chain). */
+    private static final double INTAKE_TICKS_PER_REV = 28;
+    /** How far LB backs the intake up, as a fraction of one rev (0.8 rev). */
+    private static final double UNLOAD_REV_FRACTION = 1.0;
+    /** Autonomous feed pulse distance in revs (fixed at 2.3 x 0.8 = 1.84 rev; independent of the LB value). */
+    private static final double FEED_PULSE_REV_FRACTION = 2.3 * 0.8;
+    private static final double UNLOAD_POWER = 0.4;
+    private static final double UNLOAD_TIMEOUT_MS = 600;
+    private boolean unloading = false;
+    private int pulseDir = -1;
+    private boolean pendingFeedPulse = false;
+    private boolean lastOutRequest = false;
+    private double unloadStartMs = 0;
     private double lastRefreshMs = 0;
     private double velocity = 0;
     private boolean atSpeed = false;
@@ -136,6 +151,10 @@ public class ShooterController {
     public void spinUp(double ticksPerSecond) { setTarget(ticksPerSecond); running = true; }
     public void stop() { running = false; }
     public void setIntakeRequest(IntakeRequest request) { intakeRequest = request; }
+    /** Autonomous: push the intake forward one pulse (same distance as the LB pull-back, opposite way). */
+    public void requestFeedPulse() { pendingFeedPulse = true; }
+    /** True while a pull-back or feed pulse is still moving. */
+    public boolean isPulsing() { return unloading || pendingFeedPulse; }
     /** Tuners can turn the gate off to compare. Matches should always leave it on. */
     public void setGateEnabled(boolean enabled) { gateEnabled = enabled; }
     public void setVoltageCompensation(boolean enabled) {
@@ -220,6 +239,39 @@ public class ShooterController {
 
     private void updateIntake(double now) {
         if (!intakeManaged) return;
+
+        boolean outRequest = intakeRequest == IntakeRequest.OUT;
+        boolean unloadEnabled = ShooterConfig.INTAKE_HAS_ENCODER && UNLOAD_REV_FRACTION > 0;
+        boolean startPull = outRequest && !lastOutRequest;
+        boolean startFeed = pendingFeedPulse;
+        pendingFeedPulse = false;
+        if ((startPull || startFeed) && unloadEnabled && !unloading) {
+            pulseDir = startFeed ? 1 : -1;
+            int ticks = (int) Math.round(INTAKE_TICKS_PER_REV * (startFeed ? FEED_PULSE_REV_FRACTION : UNLOAD_REV_FRACTION));
+            int goal = intake.getCurrentPosition() + pulseDir * (int) Math.signum(ShooterConfig.INTAKE_FEED_SIGN) * ticks;
+            intake.setTargetPosition(goal);
+            intake.setTargetPositionTolerance(1);
+            intake.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            intake.setPower(UNLOAD_POWER);
+            unloading = true;
+            unloadStartMs = now;
+        }
+        lastOutRequest = outRequest;
+        if (unloading) {
+            if (!intake.isBusy() || now - unloadStartMs > UNLOAD_TIMEOUT_MS) {
+                intake.setPower(0);
+                intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                unloading = false;
+                lastIntakePower = Double.NaN;
+                lastIntakeVelocity = Double.NaN;
+            } else {
+                feeding = false;
+                intakeOutput = -UNLOAD_POWER;
+                intakeMode = pulseDir > 0 ? "FEED PULSE (1.84 rev)" : "UNLOAD (pull back 1.0 rev)";
+                return;
+            }
+        }
+
         boolean shootingForward = running && target > 0;
         boolean wantFeed = intakeRequest == IntakeRequest.IN
                 && (shootingForward || ShooterConfig.FEED_ONLY_AT_SPEED);
@@ -287,11 +339,44 @@ public class ShooterController {
         } else if (intakeRequest == IntakeRequest.IN) {
             setIntakePower(ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_COLLECT_POWER, "collect");
         } else if (intakeRequest == IntakeRequest.COLLECT) {
-            setIntakePower(ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_COLLECT_POWER, "collect");
+            runCollect();
+        } else if (intakeRequest == IntakeRequest.REVERSE) {
+            if (ShooterConfig.INTAKE_HAS_ENCODER && ShooterConfig.INTAKE_FEED_VELOCITY > 0) {
+                double v = -ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_FEED_VELOCITY;
+                if (v != lastIntakeVelocity) {
+                    intake.setVelocity(v);
+                    lastIntakeVelocity = v;
+                    lastIntakePower = Double.NaN;
+                }
+                intakeOutput = -ShooterConfig.INTAKE_FEED_VELOCITY;
+                intakeMode = "reverse vel";
+            } else {
+                setIntakePower(-ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_COLLECT_POWER, "reverse");
+            }
         } else if (intakeRequest == IntakeRequest.OUT) {
-            setIntakePower(-ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_COLLECT_POWER, "reverse");
+            if (unloadEnabled) {
+                setIntakePower(0, "pulled back (release LB)");
+            } else {
+                setIntakePower(-ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_COLLECT_POWER, "reverse");
+            }
         } else {
             setIntakePower(0, "off");
+        }
+    }
+
+    /** Collect forward at INTAKE_FEED_VELOCITY (or INTAKE_COLLECT_POWER without an encoder). Never gated. */
+    private void runCollect() {
+        if (ShooterConfig.INTAKE_HAS_ENCODER && ShooterConfig.INTAKE_FEED_VELOCITY > 0) {
+            double v = ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_FEED_VELOCITY;
+            if (v != lastIntakeVelocity) {
+                intake.setVelocity(v);
+                lastIntakeVelocity = v;
+                lastIntakePower = Double.NaN;
+            }
+            intakeOutput = ShooterConfig.INTAKE_FEED_VELOCITY;
+            intakeMode = "collect";
+        } else {
+            setIntakePower(ShooterConfig.INTAKE_FEED_SIGN * ShooterConfig.INTAKE_COLLECT_POWER, "collect");
         }
     }
 
