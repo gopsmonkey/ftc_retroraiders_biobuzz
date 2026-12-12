@@ -19,7 +19,7 @@ Owners: **Sathwik** (robot, wiring, `MainTeleOp`), **Abraar** (shooter code bran
 - [ ] **Measure the turret ratio.** ([[V2 Code Audit]], "How to fix the turret ratio")
 - [ ] **Load `v2-turret` into OnBot Java**, all 26 files, including the new `RobotConfig`. ([[V2 Code Audit]], "Loading it")
 - [ ] **Do the rest of the 6 robot checks, in order**, before trusting the turret. ([[V2 Code Audit]], "Check on the robot")
-- [ ] **Decide the match start tile.** F2 is our LOADING ZONE, so it isn't legal. F3 is. ([[Field Coordinates]])
+- [x] **Match start tile decided: D1**, back on the audience wall, heading 90 (team, 2026-12-11). Column D lines up with the HIVE, so the turret starts 0.6° off zero. In PR #4, not yet merged into `v2-turret`. ([[Field Coordinates]])
 - [ ] **One TeleOp that aims and shoots.** Today they are two separate OpModes. (team, or ask Claude)
 - [ ] Open a PR for `v2-turret`, or merge it. ([[Repo and Branches]])
 

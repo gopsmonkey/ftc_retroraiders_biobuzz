@@ -21,22 +21,28 @@ Seen from the audience, in inches from the **center of the field**:
 Example: F2 is (60, −36). The walls are at ±70.5 (FTC Docs measure 141 in inside, not 144).
 
 ## Our start
-- **Tile F2, front touching the blue wall** (Abi, 2026-12-11). In code: **(61, −36), heading 0**. 61 = wall at 70.5 minus 9.5 in from robot center to its front. The 9.5 is a photo estimate, so measure it (`FRONT_TO_CENTER_IN`).
+- **Tile D1, back touching the audience wall, facing up the field** (team, 2026-12-11; PR #4). In code: **(12, −61), heading 90**. Set by `START_COLUMN = 'D'` and `START_ROW = 1` in `RobotConfig`.
+- −61 = the audience wall at −70.5 plus 9.5 in from robot center to its back. The 9.5 is a photo estimate copied from the front, so **measure `BACK_TO_CENTER_IN`**.
+- **Why column D:** its center X is 12 in and the blue CELL is at 12.75 in, so the HIVE is 89.4° away while the robot faces 90°. The turret starts **0.6° off zero**, so no big swing before the first shot.
+- Legal: D1 is clear of both LOADING ZONES (**G304.E**), tile D sits fully on the blue half (x 0…24), and the back edge lands exactly on the perimeter (**G304.C**). Still check no FLOWER occupies D1 on the real field (**G304.D**).
 
-> [!warning] F2 is not a legal match start
-> Tile F2 is the **Blue LOADING ZONE**. Rule **G304.E** says a robot may not start in the LOADING ZONE, and G304.C says it must touch the wall. **F3, one tile up, is legal:** set `START_ROW = 3` in `RobotConfig`. Nothing else changes. F2 is fine for practice.
+> [!warning] It was F2 before, which was illegal
+> The first v2 code shipped `START_ROW = 2` = tile **F2**, the Blue LOADING ZONE, which **G304.E** forbids. Fixed in PR #4. If anyone sets the start back to column F, remember `PreloadShootLeaveAuto` leaves **away from whichever wall the robot touches**: `LEAVE_POWER` is **+0.4** now (forward, off the audience wall) and was −0.4.
 
 ## Blue HIVE
 - Pivot at x = 12.75, y = 0, 43.95 in high.
 - The raised CELL's opening is at **(12.75, +15.8)** on the side away from the audience, or **(12.75, −15.8)** on the audience side. Its center is about 59.6 in high.
 - The **+15.8 CELL starts up** (Event Field Guide 11.1). Every TIP swaps them. In *Blue Turret TeleOp*, press **B** after a TIP.
 - **CELLS open outward, away from the field center.** To shoot into the +15.8 CELL, be in **rows 5–6**. For the −15.8 CELL, be in **rows 1–2**.
-- So **from F2 or F3 at match start, the raised CELL faces away from us.** The turret can point at it, but a ball would hit its back.
+- So **from any row 1–2 or row 3 spot at match start, including D1, the raised CELL faces away from us.** The turret can point at it, but a ball would hit its back. Drive to rows 5–6 to score in it, or wait for a TIP to bring the −15.8 CELL up, which D1 *can* reach. *Blue Turret TeleOp* says "This cell opens AWAY from you" on telemetry.
 
 | From | Turret to the +15.8 CELL | Turret to the −15.8 CELL |
 | --- | --- | --- |
+| **D1, heading 90 (ours)** | **0.6° right** | **1.0° right** |
 | F2, heading 0 | 133° left | 157° left |
 | F3, heading 0 | 150° left | 175° right, past the ±170° limit: turn the robot |
+
+From D1 both CELLS sit almost straight ahead, because column D lines up with the HIVE. `RobotMathTest` checks the 0.6° figure against the real classes.
 
 These are worked out from the manual's drawings, not measured on a field. As a cross-check, 7759's aim points ([[Top Teams Code Deep Dive]]) come out at (12, −16.5) and (12, 14) in these axes.
 

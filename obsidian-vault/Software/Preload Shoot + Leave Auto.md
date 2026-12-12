@@ -21,7 +21,7 @@ The up CELL starts with 3 NECTAR, so our 4 preloads should TIP it: about 20 + 3 
 | --- | --- | --- |
 | `SHOOT_VELOCITY` | `PRESET_MID` (1375) | The speed that hits the up CELL from our start tile |
 | `FEED_TIME_S` | 6.0 | Just long enough for all 4 to leave |
-| `LEAVE_POWER` | −0.4 | Sign picks the direction: + forward, − backward. v2 starts facing the blue wall ([[Field Coordinates]]), so it must be −. It was +0.4 until 2026-12-11. |
+| `LEAVE_POWER` | **+0.4** (was −0.4) | Sign picks the direction: + forward, − backward. The robot now starts at D1 with its **back** on the audience wall ([[Field Coordinates]]), so forward drives onto the field and backward would reverse into the wall. It was −0.4 while the start was F2, nose against the blue wall. |
 | `LEAVE_TIME_S` | 1.0 | Just off the wall; stay on our side (G402) |
 | `SHOOT_FIRST` | true | **false = LEAVE only** (3 pts, can't go wrong) if shooting isn't tested |
 

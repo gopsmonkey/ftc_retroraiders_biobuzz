@@ -39,7 +39,7 @@ Answer these tonight if you can. Write the answer under each one.
 
 ## Match plan
 11. Where does the robot start in AUTO, and can it hit the up CELL from there?
-    - **Answer (Abi, 2026-12-11):** tile F2, facing the blue wall. But F2 is not a legal start, and from there the raised CELL faces away from us ([[Field Coordinates]]). Use F3 instead?
+    - **Answer (team, 2026-12-11, PR #4):** tile **D1**, back on the audience wall, heading 90. Was F2, which is the Blue LOADING ZONE and illegal under G304.E. From D1 the turret starts 0.6° off zero. The note below still applies to the raised CELL. Earlier answer (Abi): tile F2, facing the blue wall. But F2 is not a legal start, and from there the raised CELL faces away from us ([[Field Coordinates]]). Use F3 instead?
 12. How many charged batteries do we have?
 13. Who drives, and who is coach / human player?
 

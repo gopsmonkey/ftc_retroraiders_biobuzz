@@ -180,8 +180,13 @@ public class RobotMathTest {
         // ---- field frame ----
         check(RobotConfig.tileX('A') == -60 && RobotConfig.tileX('F') == 60, "columns A..F run -60..+60 in X");
         check(RobotConfig.tileY(1) == -60 && RobotConfig.tileY(6) == 60, "rows 1..6 run -60..+60 in Y");
-        check(RobotConfig.START_Y == -36 && RobotConfig.START_HEADING_DEG == 0, "start: tile F2 (y = -36), facing the blue wall (0 deg)");
-        check(near(RobotConfig.START_X + RobotConfig.FRONT_TO_CENTER_IN, RobotConfig.WALL_IN, 1e-9), "start: front touches the wall");
+        // Derived from RobotConfig, so changing the start spot does not make these fail.
+        boolean inCol = Math.abs(RobotConfig.START_X - RobotConfig.tileX(RobotConfig.START_COLUMN)) <= RobotConfig.TILE_IN / 2;
+        boolean inRow = Math.abs(RobotConfig.START_Y - RobotConfig.tileY(RobotConfig.START_ROW)) <= RobotConfig.TILE_IN / 2;
+        check(inCol && inRow, String.format("start: inside tile %c%d at (%.0f, %.0f), heading %.0f deg",
+                RobotConfig.START_COLUMN, RobotConfig.START_ROW, RobotConfig.START_X, RobotConfig.START_Y, RobotConfig.START_HEADING_DEG));
+        check(near(Math.abs(RobotConfig.START_Y) + RobotConfig.BACK_TO_CENTER_IN, RobotConfig.WALL_IN, 1e-9),
+                "start: back touches the audience wall (G304.C)");
 
         // ---- HIVE, recomputed from the manual: arm 42.91/2 long, 30 deg, opening 14 tall, bottom edge at 53.5, pivot at 43.95 ----
         double c30 = Math.cos(Math.toRadians(30)), arm = 42.91 / 2;
@@ -190,7 +195,7 @@ public class RobotMathTest {
         check(near(topZ, 65.6, 0.1), String.format("cell opens outward: top edge works out to %.1f in (manual: 65.6)", topZ));
         check(near((bottomY + topY) / 2, RobotConfig.CELL_OPENING_Y, 0.1), String.format("cell opening center is %.1f in from the pivot line", (bottomY + topY) / 2));
         check(!RobotConfig.cellFacesRobot(RobotConfig.START_Y, true) && RobotConfig.cellFacesRobot(RobotConfig.START_Y, false),
-                "from F2 the far (up at start) cell faces away, the audience cell faces the robot");
+                "from the start spot the far (up at start) cell faces away, the audience cell faces the robot");
 
         // ---- Control Hub: really on the right plate, logo out, USB up. Spin the robot 70 deg and ask the SDK for the yaw. ----
         double[] good = hubYaw(RevHubOrientationOnRobot.LogoFacingDirection.RIGHT, RevHubOrientationOnRobot.UsbFacingDirection.UP);
@@ -204,9 +209,13 @@ public class RobotMathTest {
 
         // ---- turret ----
         TurretAimer turret = new TurretAimer(hw(SHORT));
-        turret.aimAt(RobotConfig.START_X, RobotConfig.START_Y, 0, RobotConfig.BLUE_HIVE_X, RobotConfig.blueCellY(true));
-        double expect = Math.toDegrees(Math.atan2(15.8 + 36, 12.75 - 61));
-        check(near(turret.getCommandedDeg(), expect, 0.01) && turret.isAimed(2), String.format("from F2 the turret turns %.1f deg left to face the far cell", expect));
+        turret.aimAt(RobotConfig.START_X, RobotConfig.START_Y, RobotConfig.START_HEADING_DEG,
+                RobotConfig.BLUE_HIVE_X, RobotConfig.blueCellY(true));
+        double bearing = Math.toDegrees(Math.atan2(RobotConfig.blueCellY(true) - RobotConfig.START_Y,
+                RobotConfig.BLUE_HIVE_X - RobotConfig.START_X));
+        double expect = RobotConfig.wrap180(bearing - RobotConfig.START_HEADING_DEG);
+        check(near(turret.getCommandedDeg(), expect, 0.01) && turret.isAimed(2),
+                String.format("from the start spot the turret turns %.1f deg to face the far cell", expect));
         turret.aimAtBearing(90, 30);
         check(near(turret.getCommandedDeg(), 60, 1e-9), "target straight up (+90), robot at 30: turret 60 left");
         turret.aimAtBearing(-170, 100);
