@@ -32,7 +32,7 @@ Inches from the field center. +X points at the **blue wall** (tiles A to F), +Y 
 - The HIVE cells open outward. From F2 at match start, the raised blue cell opens **away** from the robot.
 
 ## v2 checks on the robot, before trusting the turret
-1. Run **Turret Pod Heading Test**. Push the robot forward: `y_pod` must go up. Push it left: `x_pod` must go up. If not, flip `INVERT_Y_POD` / `INVERT_X_POD`.
+1. Run **Turret Pod Heading Test**. Push the robot forward: the Y ticks must go up. Push it left: the X ticks must go up. (The Y pod is plugged into the LF motor's encoder port and the X pod into LB's. If that changes, edit `Y_POD` / `X_POD` in `RobotConfig`.) If not, flip `INVERT_Y_POD` / `INVERT_X_POD`.
 2. Still in that test, press X (turret tracking off), then turn the robot exactly one full turn counterclockwise by hand. The `from Y pod / X pod` line should read about +360 for both. If one reads about -360, that pod's offset has the wrong sign in `RobotConfig`.
 3. With the turret at zero, check that the launcher points out of the robot's front (the intake side). If it points out the back, set `LAUNCHER_AT_ZERO_DEG = 180` in `TurretAimer`.
 4. Run **Turret Aim Test** and turn the turret by hand during INIT. Use the raw ticks for one turn to set `TURRET_GEAR_RATIO`.

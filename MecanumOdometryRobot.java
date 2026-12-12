@@ -97,8 +97,8 @@ public class MecanumOdometryRobot {
 
         imu = myOpMode.hardwareMap.get(IMU.class, "imu");
 
-        y_pod = myOpMode.hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
-        x_pod = myOpMode.hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
+        y_pod = RobotConfig.driveMotor(myOpMode.hardwareMap, RobotConfig.Y_POD);
+        x_pod = RobotConfig.driveMotor(myOpMode.hardwareMap, RobotConfig.X_POD);
 
         List<LynxModule> allHubs = myOpMode.hardwareMap.getAll(LynxModule.class);
         for (LynxModule module : allHubs) {

@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
  * Turret TeleOp: drivetrain + odometry + turret that only aims when you shoot.
  * Simple version: always aims at the blue cell that starts up. Use Blue Turret TeleOp to switch cells after a tip.
  *
- * Hardware config names: lfMotor, lbMotor, rfMotor, rbMotor (or LF, LB, RF, RB), y_pod, x_pod (odometry encoders),
+ * Hardware config names: lfMotor, lbMotor, rfMotor, rbMotor (or LF, LB, RF, RB),
  * turret (turret motor), plus the hub's built-in "imu" (already in the default config).
  * Field coordinates, start spot, HIVE, pod and Control Hub positions are all in RobotConfig.
  *
@@ -69,8 +69,8 @@ public class TurretTeleOp extends LinearOpMode {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        yPod = hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
-        xPod = hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
+        yPod = RobotConfig.driveMotor(hardwareMap, RobotConfig.Y_POD);
+        xPod = RobotConfig.driveMotor(hardwareMap, RobotConfig.X_POD);
         yPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         xPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         yPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);

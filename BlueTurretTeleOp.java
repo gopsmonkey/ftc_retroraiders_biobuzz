@@ -12,7 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 /**
  * BLUE alliance TeleOp: drivetrain + odometry + turret that only aims when you shoot.
  *
- * Hardware config names: lfMotor, lbMotor, rfMotor, rbMotor (or LF, LB, RF, RB), y_pod, x_pod (odometry encoders),
+ * Hardware config names: lfMotor, lbMotor, rfMotor, rbMotor (or LF, LB, RF, RB),
  * turret (turret motor), plus the hub's built-in "imu" (already in the default config).
  *
  * Controls (gamepad1):
@@ -71,8 +71,8 @@ public class BlueTurretTeleOp extends LinearOpMode {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        yPod = hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
-        xPod = hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
+        yPod = RobotConfig.driveMotor(hardwareMap, RobotConfig.Y_POD);
+        xPod = RobotConfig.driveMotor(hardwareMap, RobotConfig.X_POD);
         yPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         xPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         yPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);

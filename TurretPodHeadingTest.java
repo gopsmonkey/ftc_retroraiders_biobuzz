@@ -24,8 +24,8 @@ public class TurretPodHeadingTest extends LinearOpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        DcMotor yPod = hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
-        DcMotor xPod = hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
+        DcMotor yPod = RobotConfig.driveMotor(hardwareMap, RobotConfig.Y_POD);
+        DcMotor xPod = RobotConfig.driveMotor(hardwareMap, RobotConfig.X_POD);
         yPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         xPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         yPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);

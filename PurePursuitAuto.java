@@ -72,8 +72,8 @@ public class PurePursuitAuto extends LinearOpMode {
         br.setDirection(DcMotor.Direction.FORWARD);
 
         // Odometry pods - wired to spare motor ports, set to run without encoder power
-        forwardPod = hardwareMap.get(DcMotor.class, RobotConfig.Y_POD_NAME);
-        strafePod  = hardwareMap.get(DcMotor.class, RobotConfig.X_POD_NAME);
+        forwardPod = RobotConfig.driveMotor(hardwareMap, RobotConfig.Y_POD);
+        strafePod  = RobotConfig.driveMotor(hardwareMap, RobotConfig.X_POD);
         forwardPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         strafePod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         forwardPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);

@@ -76,9 +76,10 @@ public final class RobotConfig {
     }
 
     // ---------------- Odometry pods ----------------
-    // Plugged into a drive motor's encoder port? That port has one name, so put the drive motor's name here.
-    public static final String Y_POD_NAME = "y_pod";   // rolls forward / back
-    public static final String X_POD_NAME = "x_pod";   // rolls left / right
+    // Each pod is plugged into a drive motor's encoder port, so it is read through that motor's name.
+    // That drive motor must stay in RUN_WITHOUT_ENCODER. If a pod moves to another port, change it here.
+    public static final String[] Y_POD = LF;   // rolls forward / back
+    public static final String[] X_POD = LB;   // rolls left / right
     /** 2000 counts per turn, 32 mm wheel (about 505.3 counts per inch). */
     public static final double ODOM_INCHES_PER_COUNT = 0.0019789;
     /** Pushing the robot FORWARD must make y_pod go up. If it goes down, set true. */
